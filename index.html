@@ -1,1043 +1,587 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Rekap Kas Air Blok II</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" href="icon.png" />
-  <link rel="apple-touch-icon" href="icon.png" />
-  <meta name="theme-color" content="#0284c7" />
-  <style>
-    :root {
-      --primary: #0284c7;
-      --primary-dark: #0369a1;
-      --primary-light: #e0f2fe;
-      --success: #16a34a;
-      --success-light: #dcfce7;
-      --danger: #dc2626;
-      --danger-light: #fee2e2;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-    }
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: rgba(2,132,199,0.2);
-      touch-action: manipulation;
-    }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 84px;
-    }
-    header {
-      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-      color: #fff;
-      padding: 16px 16px 20px;
-      border-bottom-left-radius: 20px;
-      border-bottom-right-radius: 20px;
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .header-title h1 { margin: 0; font-size: 18px; font-weight: 700; }
-    .header-title p { margin: 2px 0 0; font-size: 12px; opacity: 0.9; }
-    .periode-select {
-      background: rgba(255,255,255,0.2);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.4);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .periode-select option { color: #0f172a; background: #fff; }
-    .saldo-card {
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 14px;
-      padding: 12px 14px;
-    }
-    .saldo-label { font-size: 11px; text-transform: uppercase; opacity: 0.9; }
-    .saldo-amount { font-size: 24px; font-weight: 800; margin: 2px 0 10px; }
-    .saldo-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      border-top: 1px solid rgba(255,255,255,0.2);
-      padding-top: 8px;
-    }
-    .saldo-sub span { display: block; font-size: 10px; opacity: 0.85; }
-    .saldo-sub strong { font-size: 12px; font-weight: 700; }
-
-    .container { padding: 14px; max-width: 600px; margin: 0 auto; }
-    .section { display: none; }
-    .section.active { display: block; }
-    .card {
-      background: var(--card);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-      border: 1px solid var(--border);
-    }
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-    }
-    .card-title { font-size: 14px; font-weight: 700; margin: 0; }
-    .hint-text { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
-
-    .progress-wrap { margin-bottom: 12px; }
-    .progress-info {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 5px;
-      font-weight: 600;
-    }
-    .progress-bar { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
-    .progress-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.3s; }
-
-    .search-filter { display: flex; gap: 8px; margin-bottom: 10px; }
-    .input {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 13px;
-      background: #fff;
-      color: var(--text);
-    }
-    .filter-pills { display: flex; gap: 6px; margin-bottom: 10px; }
-    .pill {
-      flex: 1;
-      text-align: center;
-      padding: 8px 8px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    .warga-row-wrap { border-bottom: 1px solid var(--border); padding: 10px 0; }
-    .warga-row-wrap:last-child { border-bottom: none; }
-    .warga-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .warga-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1;
-      cursor: pointer;
-      padding: 2px 0;
-    }
-    .blok-badge {
-      background: var(--primary-light);
-      color: var(--primary-dark);
-      font-weight: 700;
-      font-size: 11px;
-      padding: 6px 7px;
-      border-radius: 8px;
-      min-width: 50px;
-      text-align: center;
-      flex-shrink: 0;
-    }
-    .warga-info { min-width: 0; }
-    .warga-name { font-size: 13px; font-weight: 700; }
-    .warga-nominal { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .warga-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .status-btn {
-      border: none;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      min-width: 66px;
-    }
-    .status-btn.lunas { background: var(--success-light); color: var(--success); }
-    .status-btn.belum { background: var(--danger-light); color: var(--danger); }
-    .edit-btn {
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid #bae6fd;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .inline-edit-box {
-      display: none;
-      margin-top: 10px;
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 10px;
-    }
-    .inline-edit-box.open { display: block; }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      width: 100%;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-    .btn-sm { padding: 7px 10px; font-size: 12px; width: auto; }
-
-    .form-group { margin-bottom: 10px; }
-    .form-label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
-    .upload-box {
-      border: 2px dashed #93c5fd;
-      background: #f0f9ff;
-      border-radius: 12px;
-      padding: 14px;
-      text-align: center;
-      margin-bottom: 12px;
-    }
-    .foto-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .foto-card {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      background: #f8fafc;
-    }
-    .foto-thumb {
-      width: 100%;
-      height: 130px;
-      object-fit: cover;
-      border-radius: 8px;
-      background: #e2e8f0;
-      display: block;
-      margin-bottom: 6px;
-    }
-    .foto-caption {
-      font-size: 11px;
-      font-weight: 700;
-      margin-bottom: 4px;
-      word-break: break-word;
-    }
-    .foto-meta {
-      font-size: 10px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    table.rekap-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    table.rekap-table th, table.rekap-table td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; }
-    table.rekap-table th { background: #f8fafc; font-weight: 700; }
-    .text-right { text-align: right !important; }
-    .row-highlight { background: #fef9c3; font-weight: 700; }
-
-    nav.bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #fff;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-around;
-      padding: 6px 0 8px;
-      z-index: 30;
-    }
-    .nav-btn {
-      position: relative;
-      background: none;
-      border: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 4px 8px;
-    }
-    .nav-btn.active { color: var(--primary); }
-    .nav-icon { font-size: 13px; font-weight: 700; line-height: 1.2; }
-    .foto-badge {
-      position: absolute;
-      top: 0;
-      right: 2px;
-      background: var(--primary);
-      color: #fff;
-      font-size: 9px;
-      font-weight: 700;
-      min-width: 15px;
-      height: 15px;
-      border-radius: 99px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0 4px;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 78px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1e293b;
-      color: #fff;
-      padding: 9px 16px;
-      border-radius: 99px;
-      font-size: 12px;
-      font-weight: 600;
-      z-index: 120;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s;
-    }
-    .toast.show { opacity: 1; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Rekap Kas Air Blok II</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon.png">
+<meta name="theme-color" content="#0284c7">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:rgba(2,132,199,0.2);touch-action:manipulation}
+body{margin:0;font-family:sans-serif;background:#f1f5f9;color:#0f172a;padding-bottom:84px}
+header{background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;padding:16px;border-bottom-left-radius:20px;border-bottom-right-radius:20px;position:sticky;top:0;z-index:20}
+.top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.top-row h1{margin:0;font-size:18px}
+.top-row p{margin:2px 0 0;font-size:12px;opacity:.9}
+select.p-sel{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:8px;padding:6px 8px;font-size:12px;font-weight:700}
+select.p-sel option{color:#0f172a;background:#fff}
+.saldo-box{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:12px}
+.saldo-big{font-size:24px;font-weight:800;margin:4px 0 8px}
+.saldo-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;border-top:1px solid rgba(255,255,255,.2);padding-top:8px;font-size:11px}
+.saldo-3 strong{display:block;font-size:12px;margin-top:2px}
+.wrap{padding:12px;max-width:600px;margin:0 auto}
+.page{display:none}
+.page.show{display:block}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;margin-bottom:12px}
+.prog-top{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#475569;margin-bottom:6px}
+.prog-bg{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-bottom:10px}
+.prog-fill{height:100%;background:#16a34a;width:0%}
+.hint{font-size:11px;color:#64748b;margin:0 0 10px}
+.search-row{display:flex;gap:8px;margin-bottom:10px}
+.inp{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#fff;color:#0f172a}
+.btn{border:none;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.btn-blue{background:#0284c7;color:#fff}
+.btn-green{background:#16a34a;color:#fff}
+.btn-red{background:#dc2626;color:#fff}
+.btn-gray{background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1}
+.btn-full{width:100%;padding:10px;font-size:13px}
+.pills{display:flex;gap:6px;margin-bottom:10px}
+.pill{flex:1;padding:8px;text-align:center;border-radius:8px;border:1px solid #cbd5e1;background:#fff;color:#64748b;font-size:12px;font-weight:700;cursor:pointer}
+.pill.on{background:#0284c7;color:#fff;border-color:#0284c7}
+.w-item{border-bottom:1px solid #e2e8f0;padding:10px 0}
+.w-item:last-child{border-bottom:none}
+.w-main{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.w-left{display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer}
+.blok-tag{background:#e0f2fe;color:#0369a1;font-size:11px;font-weight:700;padding:6px 7px;border-radius:7px;min-width:48px;text-align:center}
+.w-name{font-size:13px;font-weight:700}
+.w-nom{font-size:11px;color:#64748b;margin-top:2px}
+.w-btns{display:flex;gap:6px}
+.st-lunas{background:#dcfce7;color:#15803d;padding:7px 9px;border-radius:7px;border:none;font-size:11px;font-weight:700;cursor:pointer}
+.st-belum{background:#fee2e2;color:#b91c1c;padding:7px 9px;border-radius:7px;border:none;font-size:11px;font-weight:700;cursor:pointer}
+.ed-panel{display:none;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-top:8px}
+.ed-panel.open{display:block}
+.fg{margin-bottom:8px}
+.fl{display:block;font-size:11px;font-weight:700;color:#475569;margin-bottom:3px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.up-box{border:2px dashed #93c5fd;background:#f0f9ff;border-radius:12px;padding:12px;text-align:center;margin-bottom:12px}
+.f-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f-card{border:1px solid #e2e8f0;border-radius:10px;padding:8px;background:#f8fafc}
+.f-img{width:100%;height:125px;object-fit:cover;border-radius:7px;background:#e2e8f0;display:block;margin-bottom:6px}
+.f-cap{font-size:11px;font-weight:700;margin-bottom:3px;word-break:break-word}
+.f-meta{font-size:10px;color:#64748b;margin-bottom:6px}
+table.tbl{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:10px}
+table.tbl td{border:1px solid #e2e8f0;padding:7px 8px}
+.tr-r{text-align:right}
+.tr-hi{background:#fef9c3;font-weight:700}
+nav.bnav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;display:flex;justify-content:space-around;padding:6px 0 8px;z-index:30}
+.nb{position:relative;background:none;border:none;color:#64748b;font-size:11px;font-weight:700;padding:5px 8px;cursor:pointer}
+.nb.on{color:#0284c7}
+.nbadge{position:absolute;top:0;right:0;background:#0284c7;color:#fff;font-size:9px;min-width:15px;height:15px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+#msgToast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 14px;border-radius:99px;font-size:12px;font-weight:700;display:none;z-index:99}
+</style>
 </head>
 <body>
 
 <header>
-  <div class="header-top">
-    <div class="header-title">
+  <div class="top-row">
+    <div>
       <h1>Kas Air Blok II</h1>
       <p>Laporan Keuangan Warga</p>
     </div>
-    <select id="periodeSelect" class="periode-select">
+    <select id="pSelect" class="p-sel" onchange="setPeriode(this.value)">
       <option value="November 2026">November 2026</option>
       <option value="Desember 2026" selected>Desember 2026</option>
       <option value="Januari 2027">Januari 2027</option>
     </select>
   </div>
-
-  <div class="saldo-card">
-    <div class="saldo-label">Total Saldo Akhir (<span id="periodeLabelTop">Desember 2026</span>)</div>
-    <div class="saldo-amount" id="totalSaldoDisplay">Rp 0</div>
-    <div class="saldo-grid">
-      <div class="saldo-sub"><span>Saldo Awal</span><strong id="saldoAwalDisplay">Rp 0</strong></div>
-      <div class="saldo-sub"><span>Pemasukan</span><strong id="pemasukanDisplay">Rp 0</strong></div>
-      <div class="saldo-sub"><span>Pengeluaran</span><strong id="pengeluaranDisplay">Rp 0</strong></div>
+  <div class="saldo-box">
+    <div style="font-size:11px;opacity:.9">TOTAL SALDO AKHIR (<span id="pTopTxt">Desember 2026</span>)</div>
+    <div class="saldo-big" id="sAkhirTxt">Rp 0</div>
+    <div class="saldo-3">
+      <div><span>Saldo Awal</span><strong id="sAwalTxt">Rp 0</strong></div>
+      <div><span>Pemasukan</span><strong id="sMasukTxt">Rp 0</strong></div>
+      <div><span>Pengeluaran</span><strong id="sKeluarTxt">Rp 0</strong></div>
     </div>
   </div>
 </header>
 
-<div class="container">
-  <div id="sec-pemasukan" class="section active">
+<div class="wrap">
+  <div id="pg-warga" class="page show">
     <div class="card">
-      <div class="progress-wrap">
-        <div class="progress-info">
-          <span id="lunasCountText">0 / 25 Warga Lunas</span>
-          <span id="lunasPercentText">0%</span>
+      <div class="prog-top">
+        <span id="lunasStat">0 / 25 Warga Lunas</span>
+        <span id="lunasPct">0%</span>
+      </div>
+      <div class="prog-bg"><div id="lunasBar" class="prog-fill"></div></div>
+      <p class="hint">Ketuk <b>Nama/Blok</b> atau tombol <b>Edit</b> untuk mengubah nama, blok, atau nominal iuran.</p>
+
+      <div class="search-row">
+        <input type="text" id="qWarga" class="inp" placeholder="Cari blok atau nama..." oninput="drawWarga()">
+        <button type="button" class="btn btn-blue" onclick="toggleAddPanel()">+ Warga</button>
+      </div>
+
+      <div id="addPanel" class="ed-panel">
+        <div class="f2">
+          <div class="fg"><label class="fl">Blok</label><input type="text" id="addBlok" class="inp" placeholder="II. 33"></div>
+          <div class="fg"><label class="fl">Nominal (Rp)</label><input type="number" id="addNom" class="inp" value="70000"></div>
         </div>
-        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="fg"><label class="fl">Nama Warga</label><input type="text" id="addNama" class="inp" placeholder="Nama warga baru"></div>
+        <button type="button" class="btn btn-green btn-full" onclick="saveAddWarga()">Simpan Warga Baru</button>
       </div>
 
-      <p class="hint-text">Ketuk <b>Nama/Blok</b> atau tombol <b>Edit</b> untuk mengubah nama, blok, atau nominal iuran.</p>
-
-      <div class="search-filter">
-        <input type="text" id="searchWarga" class="input" placeholder="Cari blok atau nama..." />
-        <button type="button" id="btnToggleAddWarga" class="btn btn-primary btn-sm">+ Warga</button>
+      <div class="pills">
+        <div id="fl-all" class="pill on" onclick="setFilter('all')">Semua</div>
+        <div id="fl-lunas" class="pill" onclick="setFilter('lunas')">Lunas</div>
+        <div id="fl-belum" class="pill" onclick="setFilter('belum')">Belum</div>
       </div>
 
-      <div id="addWargaBox" class="inline-edit-box">
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Blok</label>
-            <input type="text" id="newBlok" class="input" placeholder="II. 33" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Nominal (Rp)</label>
-            <input type="number" id="newNom" class="input" value="70000" />
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">Nama Warga</label>
-          <input type="text" id="newNama" class="input" placeholder="Nama warga baru" />
-        </div>
-        <button type="button" id="btnSaveNewWarga" class="btn btn-success">Simpan Warga Baru</button>
-      </div>
-
-      <div class="filter-pills">
-        <div class="pill active" id="pill-all" data-filter="all">Semua</div>
-        <div class="pill" id="pill-lunas" data-filter="lunas">Lunas</div>
-        <div class="pill" id="pill-belum" data-filter="belum">Belum</div>
-      </div>
-
-      <div id="wargaList"></div>
+      <div id="wargaContainer"></div>
     </div>
   </div>
 
-  <div id="sec-pengeluaran" class="section">
+  <div id="pg-keluar" class="page">
     <div class="card">
-      <div class="card-header"><h3 class="card-title">Saldo Awal &amp; Pengeluaran</h3></div>
-      <div class="form-group">
-        <label class="form-label">Saldo Awal (Rp)</label>
-        <input type="number" id="saldoAwalInput" class="input" />
+      <h3 style="margin:0 0 10px;font-size:14px">Saldo Awal &amp; Pengeluaran</h3>
+      <div class="fg">
+        <label class="fl">Saldo Awal (Rp)</label>
+        <input type="number" id="inSaldoAwal" class="inp" onchange="changeSaldoAwal(this.value)">
       </div>
-      <div class="form-group">
-        <label class="form-label">Keterangan Pengeluaran</label>
-        <input type="text" id="expKet" class="input" placeholder="Contoh: Token Listrik + Admin" />
+      <div class="fg">
+        <label class="fl">Keterangan Pengeluaran</label>
+        <input type="text" id="inExpKet" class="inp" placeholder="Contoh: Token Listrik + Admin">
       </div>
-      <div class="form-group">
-        <label class="form-label">Nominal Pengeluaran (Rp)</label>
-        <input type="number" id="expNom" class="input" placeholder="1002500" />
+      <div class="fg">
+        <label class="fl">Nominal Pengeluaran (Rp)</label>
+        <input type="number" id="inExpNom" class="inp" placeholder="1002500">
       </div>
-      <button type="button" id="btnAddExp" class="btn btn-primary">+ Tambah Pengeluaran</button>
-      <div id="expList" style="margin-top:12px;"></div>
+      <button type="button" class="btn btn-blue btn-full" onclick="addExpItem()">+ Tambah Pengeluaran</button>
+      <div id="expContainer" style="margin-top:12px"></div>
     </div>
   </div>
 
-  <div id="sec-foto" class="section">
+  <div id="pg-foto" class="page">
     <div class="card">
-      <div class="card-header">
-        <h3 class="card-title">Dokumentasi Bukti Foto</h3>
-        <span id="fotoCountLabel" style="font-size:12px;font-weight:700;color:var(--primary);">0 Foto</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 style="margin:0;font-size:14px">Dokumentasi Bukti Foto</h3>
+        <span id="fotoCountTxt" style="font-size:12px;font-weight:700;color:#0284c7">0 Foto</span>
       </div>
-      <p class="hint-text">Simpan foto bukti transfer warga, struk token listrik, atau mutasi rekening di HP Anda.</p>
+      <p class="hint">Simpan foto bukti transfer warga, struk token listrik, atau mutasi rekening di HP Anda.</p>
 
-      <div class="upload-box">
-        <div class="form-group">
-          <label class="form-label">Keterangan / Nama Warga / Blok</label>
-          <input type="text" id="fotoKet" class="input" placeholder="Contoh: Transfer Blok II. 9 Warsim" />
+      <div class="up-box">
+        <div class="fg">
+          <label class="fl">Keterangan / Nama Warga / Blok</label>
+          <input type="text" id="inFotoKet" class="inp" placeholder="Contoh: Transfer Blok II. 9 Warsim">
         </div>
-        <input type="file" id="fotoInput" accept="image/*" style="display:none;" />
-        <button type="button" id="btnPickFoto" class="btn btn-primary">Pilih / Upload Foto Bukti</button>
+        <input type="file" id="inFotoFile" accept="image/*" style="display:none" onchange="onFotoPicked(this)">
+        <button type="button" class="btn btn-blue btn-full" onclick="document.getElementById('inFotoFile').click()">Pilih / Upload Foto Bukti</button>
       </div>
 
-      <div id="fotoList" class="foto-grid"></div>
+      <div id="fotoContainer" class="f-grid"></div>
     </div>
   </div>
 
-  <div id="sec-rekap" class="section">
+  <div id="pg-rekap" class="page">
     <div class="card">
-      <div class="card-header"><h3 class="card-title">Rekap Kas Air Blok II</h3></div>
-      <table class="rekap-table">
-        <tr><td>Saldo Awal</td><td class="text-right" id="tblSaldoAwal">Rp 0</td></tr>
-        <tr><td>Total Pemasukan</td><td class="text-right" id="tblPemasukan">Rp 0</td></tr>
-        <tr><td>Total Pengeluaran</td><td class="text-right" id="tblPengeluaran">Rp 0</td></tr>
-        <tr class="row-highlight"><td>TOTAL SALDO AKHIR</td><td class="text-right" id="tblSaldoAkhir">Rp 0</td></tr>
+      <h3 style="margin:0 0 10px;font-size:14px">Rekap Kas Air Blok II</h3>
+      <table class="tbl">
+        <tr><td>Saldo Awal</td><td class="tr-r" id="tAwal">Rp 0</td></tr>
+        <tr><td>Total Pemasukan</td><td class="tr-r" id="tMasuk">Rp 0</td></tr>
+        <tr><td>Total Pengeluaran</td><td class="tr-r" id="tKeluar">Rp 0</td></tr>
+        <tr class="tr-hi"><td>TOTAL SALDO AKHIR</td><td class="tr-r" id="tAkhir">Rp 0</td></tr>
       </table>
-      <p style="font-size:12px;margin-top:12px;line-height:1.5;">
-        1. Pembayaran air ke Rekening Mandiri <b>1270010263430</b> a.n. <b>Dicky Sugiatna Rahayu</b><br/>
-        2. Pengeluaran rutin pembelian token listrik + biaya admin<br/>
+      <p class="hint">
+        1. Pembayaran air ke Rekening Mandiri <b>1270010263430</b> a.n. <b>Dicky Sugiatna Rahayu</b><br>
+        2. Pengeluaran rutin pembelian token listrik + biaya admin<br>
         3. Pembayaran air maksimal <b>tanggal 5</b> setiap bulannya
       </p>
-      <button type="button" id="btnCopyWA" class="btn btn-success">Salin Rekap WhatsApp</button>
+      <button type="button" class="btn btn-green btn-full" onclick="copyWA()">Salin Rekap WhatsApp</button>
     </div>
   </div>
 </div>
 
-<nav class="bottom-nav">
-  <button type="button" class="nav-btn active" id="nav-pemasukan" data-tab="pemasukan">
-    <span class="nav-icon">Warga</span>
-  </button>
-  <button type="button" class="nav-btn" id="nav-pengeluaran" data-tab="pengeluaran">
-    <span class="nav-icon">Keluar</span>
-  </button>
-  <button type="button" class="nav-btn" id="nav-foto" data-tab="foto">
-    <span class="foto-badge" id="fotoNavBadge">0</span>
-    <span class="nav-icon">Bukti Foto</span>
-  </button>
-  <button type="button" class="nav-btn" id="nav-rekap" data-tab="rekap">
-    <span class="nav-icon">Rekap</span>
-  </button>
+<nav class="bnav">
+  <button type="button" id="nb-warga" class="nb on" onclick="openPg('warga')">Warga</button>
+  <button type="button" id="nb-keluar" class="nb" onclick="openPg('keluar')">Keluar</button>
+  <button type="button" id="nb-foto" class="nb" onclick="openPg('foto')"><span id="fotoBadge" class="nbadge">0</span>Bukti Foto</button>
+  <button type="button" id="nb-rekap" class="nb" onclick="openPg('rekap')">Rekap</button>
 </nav>
 
-<div id="toast" class="toast">Tersimpan!</div>
+<div id="msgToast">Tersimpan</div>
 
 <script>
-(function () {
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./sw.js').catch(function () {});
-    });
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("./sw.js").catch(function(){});
+}
+
+var KEY = "kas_air_blok2_v8_db";
+var WARGA_AWAL = [
+  {id:1,blok:"II. 1",nama:"Bintang",nominal:70000,lunas:true},
+  {id:2,blok:"II. 4",nama:"Thomas",nominal:70000,lunas:true},
+  {id:3,blok:"II. 5",nama:"Golith Munggaran",nominal:70000,lunas:true},
+  {id:4,blok:"II. 6",nama:"Kurnia",nominal:70000,lunas:true},
+  {id:5,blok:"II. 7",nama:"Sondri",nominal:70000,lunas:true},
+  {id:6,blok:"II. 9",nama:"Warsim",nominal:70000,lunas:true},
+  {id:7,blok:"II. 10",nama:"Elva",nominal:70000,lunas:true},
+  {id:8,blok:"II. 12",nama:"Bintang",nominal:70000,lunas:true},
+  {id:9,blok:"II. 15",nama:"Endah",nominal:70000,lunas:true},
+  {id:10,blok:"II. 16",nama:"Indra",nominal:70000,lunas:true},
+  {id:11,blok:"II. 17",nama:"Dea",nominal:70000,lunas:true},
+  {id:12,blok:"II. 18",nama:"Dicky Sugiatna",nominal:70000,lunas:true},
+  {id:13,blok:"II. 19",nama:"Yusar",nominal:70000,lunas:true},
+  {id:14,blok:"II. 20",nama:"Dikki Ramadhan",nominal:70000,lunas:true},
+  {id:15,blok:"II. 21",nama:"Rido",nominal:70000,lunas:true},
+  {id:16,blok:"II. 22",nama:"Doni",nominal:70000,lunas:true},
+  {id:17,blok:"II. 23",nama:"Saprol",nominal:70000,lunas:true},
+  {id:18,blok:"II. 24",nama:"Burhan",nominal:70000,lunas:true},
+  {id:19,blok:"II. 25",nama:"Sapti",nominal:70000,lunas:true},
+  {id:20,blok:"II. 26",nama:"Firman",nominal:70000,lunas:true},
+  {id:21,blok:"II. 27",nama:"Andre",nominal:70000,lunas:true},
+  {id:22,blok:"II. 28",nama:"Naomi/Nana",nominal:70000,lunas:true},
+  {id:23,blok:"II. 29",nama:"Bertha",nominal:70000,lunas:true},
+  {id:24,blok:"II. 30",nama:"Ate",nominal:70000,lunas:true},
+  {id:25,blok:"II. 32",nama:"Nuri",nominal:70000,lunas:true}
+];
+
+function copyList(arr) {
+  var out = [];
+  for (var i = 0; i < arr.length; i++) {
+    out.push({id:arr[i].id,blok:arr[i].blok,nama:arr[i].nama,nominal:arr[i].nominal,lunas:arr[i].lunas});
   }
+  return out;
+}
 
-  var STORAGE_KEY = 'kas_air_blok2_v6_data';
-  var DEFAULT_WARGA = [
-    { id: 1, blok: 'II. 1', nama: 'Bintang', nominal: 70000, lunas: true },
-    { id: 2, blok: 'II. 4', nama: 'Thomas', nominal: 70000, lunas: true },
-    { id: 3, blok: 'II. 5', nama: 'Golith Munggaran', nominal: 70000, lunas: true },
-    { id: 4, blok: 'II. 6', nama: 'Kurnia', nominal: 70000, lunas: true },
-    { id: 5, blok: 'II. 7', nama: 'Sondri', nominal: 70000, lunas: true },
-    { id: 6, blok: 'II. 9', nama: 'Warsim', nominal: 70000, lunas: true },
-    { id: 7, blok: 'II. 10', nama: 'Elva', nominal: 70000, lunas: true },
-    { id: 8, blok: 'II. 12', nama: 'Bintang', nominal: 70000, lunas: true },
-    { id: 9, blok: 'II. 15', nama: 'Endah', nominal: 70000, lunas: true },
-    { id: 10, blok: 'II. 16', nama: 'Indra', nominal: 70000, lunas: true },
-    { id: 11, blok: 'II. 17', nama: 'Dea', nominal: 70000, lunas: true },
-    { id: 12, blok: 'II. 18', nama: 'Dicky Sugiatna', nominal: 70000, lunas: true },
-    { id: 13, blok: 'II. 19', nama: 'Yusar', nominal: 70000, lunas: true },
-    { id: 14, blok: 'II. 20', nama: 'Dikki Ramadhan', nominal: 70000, lunas: true },
-    { id: 15, blok: 'II. 21', nama: 'Rido', nominal: 70000, lunas: true },
-    { id: 16, blok: 'II. 22', nama: 'Doni', nominal: 70000, lunas: true },
-    { id: 17, blok: 'II. 23', nama: 'Saprol', nominal: 70000, lunas: true },
-    { id: 18, blok: 'II. 24', nama: 'Burhan', nominal: 70000, lunas: true },
-    { id: 19, blok: 'II. 25', nama: 'Sapti', nominal: 70000, lunas: true },
-    { id: 20, blok: 'II. 26', nama: 'Firman', nominal: 70000, lunas: true },
-    { id: 21, blok: 'II. 27', nama: 'Andre', nominal: 70000, lunas: true },
-    { id: 22, blok: 'II. 28', nama: 'Naomi/Nana', nominal: 70000, lunas: true },
-    { id: 23, blok: 'II. 29', nama: 'Bertha', nominal: 70000, lunas: true },
-    { id: 24, blok: 'II. 30', nama: 'Ate', nominal: 70000, lunas: true },
-    { id: 25, blok: 'II. 32', nama: 'Nuri', nominal: 70000, lunas: true }
-  ];
+var db = {
+  periode: "Desember 2026",
+  saldoAwal: 9030154,
+  warga: copyList(WARGA_AWAL),
+  exp: [
+    {id:1,ket:"Beli Token Listrik + Admin",nom:1002500},
+    {id:2,ket:"Biaya Administrasi Rekening",nom:12500},
+    {id:3,ket:"Biaya Administrasi Kartu Debit",nom:4000}
+  ],
+  fotos: []
+};
 
-  function cloneDefaultWarga() {
-    var out = [];
-    for (var i = 0; i < DEFAULT_WARGA.length; i++) {
-      var item = DEFAULT_WARGA[i];
-      out.push({
-        id: item.id,
-        blok: item.blok,
-        nama: item.nama,
-        nominal: item.nominal,
-        lunas: item.lunas
+var curFilter = "all";
+var curEditId = null;
+
+function rp(n) {
+  var v = Number(n);
+  if (isNaN(v)) v = 0;
+  return "Rp " + v.toLocaleString("id-ID");
+}
+
+function popMsg(t) {
+  var el = document.getElementById("msgToast");
+  el.textContent = t;
+  el.style.display = "block";
+  setTimeout(function(){ el.style.display = "none"; }, 1800);
+}
+
+function saveDb() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(db));
+    return true;
+  } catch(e) {
+    alert("Memori HP penuh untuk foto. Hapus foto lama dulu.");
+    return false;
+  }
+}
+
+function loadDb() {
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var p = JSON.parse(raw);
+      if (p) {
+        if (p.periode) db.periode = p.periode;
+        if (typeof p.saldoAwal !== "undefined") db.saldoAwal = Number(p.saldoAwal) || 0;
+        if (p.warga && p.warga.length > 0) db.warga = p.warga;
+        if (p.exp) db.exp = p.exp;
+        if (p.fotos) db.fotos = p.fotos;
+      }
+    }
+  } catch(e) {}
+  if (!db.warga || db.warga.length === 0) db.warga = copyList(WARGA_AWAL);
+  if (!db.fotos) db.fotos = [];
+  refreshUI();
+}
+
+function openPg(pg) {
+  var pages = document.querySelectorAll(".page");
+  for (var i = 0; i < pages.length; i++) pages[i].className = "page";
+  var nbs = document.querySelectorAll(".nb");
+  for (var j = 0; j < nbs.length; j++) nbs[j].className = "nb";
+  document.getElementById("pg-" + pg).className = "page show";
+  document.getElementById("nb-" + pg).className = "nb on";
+}
+
+function setPeriode(val) {
+  db.periode = val;
+  saveDb();
+  refreshUI();
+}
+
+function setFilter(f) {
+  curFilter = f;
+  document.getElementById("fl-all").className = "pill" + (f==="all"?" on":"");
+  document.getElementById("fl-lunas").className = "pill" + (f==="lunas"?" on":"");
+  document.getElementById("fl-belum").className = "pill" + (f==="belum"?" on":"");
+  drawWarga();
+}
+
+function toggleAddPanel() {
+  var p = document.getElementById("addPanel");
+  p.className = (p.className.indexOf("open") !== -1) ? "ed-panel" : "ed-panel open";
+}
+
+function saveAddWarga() {
+  var b = String(document.getElementById("addBlok").value || "").trim();
+  var n = String(document.getElementById("addNama").value || "").trim();
+  var m = Number(document.getElementById("addNom").value) || 70000;
+  if (!b || !n) { alert("Isi blok dan nama dulu."); return; }
+  db.warga.push({id:Date.now(),blok:b,nama:n,nominal:m,lunas:false});
+  document.getElementById("addBlok").value = "";
+  document.getElementById("addNama").value = "";
+  document.getElementById("addPanel").className = "ed-panel";
+  saveDb();
+  refreshUI();
+  popMsg("Warga ditambahkan");
+}
+
+function toggleEditRow(id) {
+  curEditId = (curEditId === id) ? null : id;
+  drawWarga();
+}
+
+function commitEditRow(id) {
+  var b = String(document.getElementById("eb-" + id).value || "").trim();
+  var n = String(document.getElementById("en-" + id).value || "").trim();
+  var m = Number(document.getElementById("em-" + id).value) || 70000;
+  if (!b || !n) { alert("Blok dan nama tidak boleh kosong."); return; }
+  for (var i = 0; i < db.warga.length; i++) {
+    if (db.warga[i].id === id) {
+      db.warga[i].blok = b;
+      db.warga[i].nama = n;
+      db.warga[i].nominal = m;
+      break;
+    }
+  }
+  curEditId = null;
+  saveDb();
+  refreshUI();
+  popMsg("Data warga disimpan");
+}
+
+function flipLunas(id) {
+  for (var i = 0; i < db.warga.length; i++) {
+    if (db.warga[i].id === id) {
+      db.warga[i].lunas = !db.warga[i].lunas;
+      break;
+    }
+  }
+  saveDb();
+  refreshUI();
+}
+
+function changeSaldoAwal(v) {
+  db.saldoAwal = Number(v) || 0;
+  saveDb();
+  refreshUI();
+  popMsg("Saldo awal disimpan");
+}
+
+function addExpItem() {
+  var k = String(document.getElementById("inExpKet").value || "").trim();
+  var n = Number(document.getElementById("inExpNom").value);
+  if (!k || !n) { alert("Isi keterangan dan nominal."); return; }
+  db.exp.push({id:Date.now(),ket:k,nom:n});
+  document.getElementById("inExpKet").value = "";
+  document.getElementById("inExpNom").value = "";
+  saveDb();
+  refreshUI();
+  popMsg("Pengeluaran ditambah");
+}
+
+function delExpItem(id) {
+  var next = [];
+  for (var i = 0; i < db.exp.length; i++) {
+    if (db.exp[i].id !== id) next.push(db.exp[i]);
+  }
+  db.exp = next;
+  saveDb();
+  refreshUI();
+}
+
+function onFotoPicked(inp) {
+  var file = inp.files && inp.files[0];
+  if (!file) return;
+  var ketBox = document.getElementById("inFotoKet");
+  var ket = String(ketBox.value || "").trim() || file.name;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var img = new Image();
+    img.onload = function() {
+      var maxW = 700, w = img.width, h = img.height;
+      if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+      var c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      var dataUrl = c.toDataURL("image/jpeg", 0.7);
+      db.fotos.unshift({
+        id: Date.now(),
+        ket: ket,
+        periode: db.periode,
+        tgl: new Date().toLocaleDateString("id-ID"),
+        src: dataUrl
       });
-    }
-    return out;
-  }
-
-  var state = {
-    periode: 'Desember 2026',
-    saldoAwal: 9030154,
-    warga: cloneDefaultWarga(),
-    pengeluaran: [
-      { id: 1, keterangan: 'Beli Token Listrik + Admin', nominal: 1002500 },
-      { id: 2, keterangan: 'Biaya Administrasi Rekening', nominal: 12500 },
-      { id: 3, keterangan: 'Biaya Administrasi Kartu Debit', nominal: 4000 }
-    ],
-    fotos: []
-  };
-
-  var filterMode = 'all';
-  var editingId = null;
-
-  function escapeAttr(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/"/g, '&quot;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-  }
-
-  function rp(n) {
-    return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
-  }
-
-  function toast(msg) {
-    var el = document.getElementById('toast');
-    if (!el) return;
-    el.textContent = msg;
-    el.className = 'toast show';
-    setTimeout(function () {
-      el.className = 'toast';
-    }, 2000);
-  }
-
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      return true;
-    } catch (e) {
-      alert('Penyimpanan browser penuh. Hapus sebagian foto bukti lama.');
-      return false;
-    }
-  }
-
-  function loadState() {
-    try {
-      var raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        var parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          if (parsed.periode) state.periode = String(parsed.periode);
-          if (typeof parsed.saldoAwal !== 'undefined') state.saldoAwal = Number(parsed.saldoAwal) || 0;
-          if (parsed.warga && parsed.warga.length > 0) {
-            state.warga = parsed.warga;
-          } else {
-            state.warga = cloneDefaultWarga();
-          }
-          if (parsed.pengeluaran && parsed.pengeluaran.length >= 0) {
-            state.pengeluaran = parsed.pengeluaran;
-          }
-          if (parsed.fotos && parsed.fotos.length >= 0) {
-            state.fotos = parsed.fotos;
-          }
-        }
+      if (saveDb()) {
+        ketBox.value = "";
+        inp.value = "";
+        drawFotos();
+        popMsg("Foto bukti tersimpan");
+      } else {
+        db.fotos.shift();
       }
-    } catch (e) {
-      state.warga = cloneDefaultWarga();
-    }
-    if (!state.warga || state.warga.length === 0) {
-      state.warga = cloneDefaultWarga();
-    }
-    if (!state.fotos) {
-      state.fotos = [];
-    }
-    renderAll();
-  }
-
-  function switchTab(tab) {
-    var secs = document.querySelectorAll('.section');
-    for (var i = 0; i < secs.length; i++) {
-      secs[i].className = 'section';
-    }
-    var navs = document.querySelectorAll('.nav-btn');
-    for (var j = 0; j < navs.length; j++) {
-      navs[j].className = 'nav-btn';
-    }
-    var targetSec = document.getElementById('sec-' + tab);
-    var targetNav = document.getElementById('nav-' + tab);
-    if (targetSec) targetSec.className = 'section active';
-    if (targetNav) targetNav.className = 'nav-btn active';
-  }
-
-  function renderAll() {
-    var pSelect = document.getElementById('periodeSelect');
-    var pLabel = document.getElementById('periodeLabelTop');
-    var sInput = document.getElementById('saldoAwalInput');
-    if (pSelect) pSelect.value = state.periode;
-    if (pLabel) pLabel.textContent = state.periode;
-    if (sInput) sInput.value = state.saldoAwal;
-
-    var pemasukan = 0;
-    var lunasCount = 0;
-    for (var i = 0; i < state.warga.length; i++) {
-      var w = state.warga[i];
-      if (w.lunas) {
-        pemasukan += Number(w.nominal) || 0;
-        lunasCount += 1;
-      }
-    }
-
-    var pengeluaran = 0;
-    for (var j = 0; j < state.pengeluaran.length; j++) {
-      pengeluaran += Number(state.pengeluaran[j].nominal) || 0;
-    }
-
-    var saldoAkhir = (Number(state.saldoAwal) || 0) + pemasukan - pengeluaran;
-
-    document.getElementById('saldoAwalDisplay').textContent = rp(state.saldoAwal);
-    document.getElementById('pemasukanDisplay').textContent = rp(pemasukan);
-    document.getElementById('pengeluaranDisplay').textContent = rp(pengeluaran);
-    document.getElementById('totalSaldoDisplay').textContent = rp(saldoAkhir);
-
-    document.getElementById('tblSaldoAwal').textContent = rp(state.saldoAwal);
-    document.getElementById('tblPemasukan').textContent = rp(pemasukan);
-    document.getElementById('tblPengeluaran').textContent = rp(pengeluaran);
-    document.getElementById('tblSaldoAkhir').textContent = rp(saldoAkhir);
-
-    var pct = state.warga.length ? Math.round((lunasCount / state.warga.length) * 100) : 0;
-    document.getElementById('lunasCountText').textContent = lunasCount + ' / ' + state.warga.length + ' Warga Lunas';
-    document.getElementById('lunasPercentText').textContent = pct + '%';
-    document.getElementById('progressFill').style.width = pct + '%';
-
-    renderWarga();
-    renderPengeluaran();
-    renderFotos();
-  }
-
-  function renderWarga() {
-    var searchEl = document.getElementById('searchWarga');
-    var q = searchEl ? String(searchEl.value || '').toLowerCase() : '';
-    var list = document.getElementById('wargaList');
-    if (!list) return;
-
-    var html = '';
-    for (var i = 0; i < state.warga.length; i++) {
-      var w = state.warga[i];
-      var blokStr = String(w.blok || '');
-      var namaStr = String(w.nama || '');
-      var ok = blokStr.toLowerCase().indexOf(q) !== -1 || namaStr.toLowerCase().indexOf(q) !== -1;
-      if (filterMode === 'lunas' && !w.lunas) ok = false;
-      if (filterMode === 'belum' && w.lunas) ok = false;
-      if (!ok) continue;
-
-      var isOpen = (editingId === w.id);
-      html +=
-        '<div class="warga-row-wrap">' +
-          '<div class="warga-item">' +
-            '<div class="warga-left" data-action="edit" data-id="' + w.id + '">' +
-              '<div class="blok-badge">' + escapeAttr(blokStr) + '</div>' +
-              '<div class="warga-info">' +
-                '<div class="warga-name">' + escapeAttr(namaStr) + '</div>' +
-                '<div class="warga-nominal">' + rp(w.nominal) + '</div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="warga-actions">' +
-              '<button type="button" class="status-btn ' + (w.lunas ? 'lunas' : 'belum') + '" data-action="lunas" data-id="' + w.id + '">' +
-                (w.lunas ? 'Lunas' : 'Belum') +
-              '</button>' +
-              '<button type="button" class="edit-btn" data-action="edit" data-id="' + w.id + '">Edit</button>' +
-            '</div>' +
-          '</div>' +
-          '<div class="inline-edit-box ' + (isOpen ? 'open' : '') + '">' +
-            '<div class="form-row">' +
-              '<div class="form-group">' +
-                '<label class="form-label">Blok</label>' +
-                '<input type="text" id="ed-blok-' + w.id + '" class="input" value="' + escapeAttr(blokStr) + '" />' +
-              '</div>' +
-              '<div class="form-group">' +
-                '<label class="form-label">Nominal (Rp)</label>' +
-                '<input type="number" id="ed-nom-' + w.id + '" class="input" value="' + Number(w.nominal || 70000) + '" />' +
-              '</div>' +
-            '</div>' +
-            '<div class="form-group">' +
-              '<label class="form-label">Nama Warga</label>' +
-              '<input type="text" id="ed-nama-' + w.id + '" class="input" value="' + escapeAttr(namaStr) + '" />' +
-            '</div>' +
-            '<div style="display:flex;gap:8px;">' +
-              '<button type="button" class="btn btn-outline" data-action="cancel-edit" data-id="' + w.id + '">Batal</button>' +
-              '<button type="button" class="btn btn-primary" data-action="save-edit" data-id="' + w.id + '">Simpan</button>' +
-            '</div>' +
-          '</div>' +
-        '</div>';
-    }
-
-    if (!html) {
-      html = '<p class="hint-text" style="text-align:center;">Tidak ada data warga yang cocok.</p>';
-    }
-    list.innerHTML = html;
-  }
-
-  function renderPengeluaran() {
-    var el = document.getElementById('expList');
-    if (!el) return;
-    var html = '';
-    for (var i = 0; i < state.pengeluaran.length; i++) {
-      var e = state.pengeluaran[i];
-      html +=
-        '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">' +
-          '<div><b>' + escapeAttr(e.keterangan) + '</b><br/><span style="color:var(--danger);font-weight:700;">- ' + rp(e.nominal) + '</span></div>' +
-          '<button type="button" class="btn btn-outline btn-sm" data-action="del-exp" data-id="' + e.id + '">Hapus</button>' +
-        '</div>';
-    }
-    el.innerHTML = html;
-  }
-
-  function renderFotos() {
-    var list = document.getElementById('fotoList');
-    var count = state.fotos.length;
-    var countEl = document.getElementById('fotoCountLabel');
-    var badgeEl = document.getElementById('fotoNavBadge');
-    if (countEl) countEl.textContent = count + ' Foto';
-    if (badgeEl) badgeEl.textContent = count;
-    if (!list) return;
-
-    if (!count) {
-      list.innerHTML = '<p class="hint-text" style="grid-column:1/-1;text-align:center;">Belum ada bukti foto diunggah.</p>';
-      return;
-    }
-
-    var html = '';
-    for (var i = 0; i < state.fotos.length; i++) {
-      var f = state.fotos[i];
-      html +=
-        '<div class="foto-card">' +
-          '<img src="' + f.src + '" alt="' + escapeAttr(f.keterangan) + '" class="foto-thumb" data-action="view-foto" data-idx="' + i + '" />' +
-          '<div class="foto-caption">' + escapeAttr(f.keterangan) + '</div>' +
-          '<div class="foto-meta">' + escapeAttr(f.periode) + ' • ' + escapeAttr(f.tanggal) + '</div>' +
-          '<button type="button" class="btn btn-danger btn-sm" style="width:100%;" data-action="del-foto" data-id="' + f.id + '">Hapus</button>' +
-        '</div>';
-    }
-    list.innerHTML = html;
-  }
-
-  // Event listeners
-  document.getElementById('periodeSelect').addEventListener('change', function (e) {
-    state.periode = e.target.value;
-    saveState();
-    renderAll();
-  });
-
-  document.getElementById('searchWarga').addEventListener('input', function () {
-    renderWarga();
-  });
-
-  document.getElementById('btnToggleAddWarga').addEventListener('click', function () {
-    var box = document.getElementById('addWargaBox');
-    if (box) box.classList.toggle('open');
-  });
-
-  document.getElementById('btnSaveNewWarga').addEventListener('click', function () {
-    var blok = String(document.getElementById('newBlok').value || '').trim();
-    var nama = String(document.getElementById('newNama').value || '').trim();
-    var nominal = Number(document.getElementById('newNom').value) || 70000;
-    if (!blok || !nama) {
-      alert('Isi blok dan nama dulu.');
-      return;
-    }
-    state.warga.push({ id: Date.now(), blok: blok, nama: nama, nominal: nominal, lunas: false });
-    document.getElementById('newBlok').value = '';
-    document.getElementById('newNama').value = '';
-    document.getElementById('addWargaBox').className = 'inline-edit-box';
-    saveState();
-    renderAll();
-    toast('Warga ditambahkan');
-  });
-
-  document.querySelector('.filter-pills').addEventListener('click', function (e) {
-    var pill = e.target;
-    while (pill && !pill.getAttribute('data-filter')) {
-      pill = pill.parentElement;
-    }
-    if (!pill) return;
-    filterMode = pill.getAttribute('data-filter');
-    var pills = document.querySelectorAll('.pill');
-    for (var i = 0; i < pills.length; i++) {
-      pills[i].className = 'pill';
-    }
-    pill.className = 'pill active';
-    renderWarga();
-  });
-
-  document.getElementById('wargaList').addEventListener('click', function (e) {
-    var target = e.target;
-    while (target && target !== document.getElementById('wargaList') && !target.getAttribute('data-action')) {
-      target = target.parentElement;
-    }
-    if (!target || !target.getAttribute('data-action')) return;
-    var action = target.getAttribute('data-action');
-    var id = Number(target.getAttribute('data-id'));
-
-    if (action === 'lunas') {
-      for (var i = 0; i < state.warga.length; i++) {
-        if (state.warga[i].id === id) {
-          state.warga[i].lunas = !state.warga[i].lunas;
-          break;
-        }
-      }
-      saveState();
-      renderAll();
-    } else if (action === 'edit') {
-      editingId = (editingId === id) ? null : id;
-      renderWarga();
-    } else if (action === 'cancel-edit') {
-      editingId = null;
-      renderWarga();
-    } else if (action === 'save-edit') {
-      var blokEl = document.getElementById('ed-blok-' + id);
-      var namaEl = document.getElementById('ed-nama-' + id);
-      var nomEl = document.getElementById('ed-nom-' + id);
-      var blokVal = blokEl ? String(blokEl.value || '').trim() : '';
-      var namaVal = namaEl ? String(namaEl.value || '').trim() : '';
-      var nomVal = nomEl ? (Number(nomEl.value) || 70000) : 70000;
-      if (!blokVal || !namaVal) {
-        alert('Blok dan nama tidak boleh kosong.');
-        return;
-      }
-      for (var j = 0; j < state.warga.length; j++) {
-        if (state.warga[j].id === id) {
-          state.warga[j].blok = blokVal;
-          state.warga[j].nama = namaVal;
-          state.warga[j].nominal = nomVal;
-          break;
-        }
-      }
-      editingId = null;
-      saveState();
-      renderAll();
-      toast('Data warga diperbarui');
-    }
-  });
-
-  document.getElementById('saldoAwalInput').addEventListener('change', function (e) {
-    state.saldoAwal = Number(e.target.value) || 0;
-    saveState();
-    renderAll();
-    toast('Saldo awal disimpan');
-  });
-
-  document.getElementById('btnAddExp').addEventListener('click', function () {
-    var ket = String(document.getElementById('expKet').value || '').trim();
-    var nom = Number(document.getElementById('expNom').value);
-    if (!ket || !nom) {
-      alert('Isi keterangan dan nominal.');
-      return;
-    }
-    state.pengeluaran.push({ id: Date.now(), keterangan: ket, nominal: nom });
-    document.getElementById('expKet').value = '';
-    document.getElementById('expNom').value = '';
-    saveState();
-    renderAll();
-    toast('Pengeluaran disimpan');
-  });
-
-  document.getElementById('expList').addEventListener('click', function (e) {
-    var target = e.target;
-    while (target && target !== document.getElementById('expList') && !target.getAttribute('data-action')) {
-      target = target.parentElement;
-    }
-    if (!target || target.getAttribute('data-action') !== 'del-exp') return;
-    var id = Number(target.getAttribute('data-id'));
-    var nextExp = [];
-    for (var i = 0; i < state.pengeluaran.length; i++) {
-      if (state.pengeluaran[i].id !== id) nextExp.push(state.pengeluaran[i]);
-    }
-    state.pengeluaran = nextExp;
-    saveState();
-    renderAll();
-  });
-
-  document.getElementById('btnPickFoto').addEventListener('click', function () {
-    document.getElementById('fotoInput').click();
-  });
-
-  document.getElementById('fotoInput').addEventListener('change', function (event) {
-    var file = event.target.files && event.target.files[0];
-    if (!file) return;
-    var ketInput = document.getElementById('fotoKet');
-    var ket = (ketInput && String(ketInput.value || '').trim()) || file.name;
-
-    var reader = new FileReader();
-    reader.onload = function (e) {
-      var img = new Image();
-      img.onload = function () {
-        var maxW = 800;
-        var w = img.width;
-        var h = img.height;
-        if (w > maxW) {
-          h = Math.round((h * maxW) / w);
-          w = maxW;
-        }
-        var canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        var ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-        var dataUrl = canvas.toDataURL('image/jpeg', 0.72);
-
-        state.fotos.unshift({
-          id: Date.now(),
-          keterangan: ket,
-          periode: state.periode,
-          tanggal: new Date().toLocaleDateString('id-ID'),
-          src: dataUrl
-        });
-        if (saveState()) {
-          if (ketInput) ketInput.value = '';
-          event.target.value = '';
-          renderFotos();
-          toast('Bukti foto disimpan');
-        } else {
-          state.fotos.shift();
-        }
-      };
-      img.src = e.target.result;
     };
-    reader.readAsDataURL(file);
-  });
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
 
-  document.getElementById('fotoList').addEventListener('click', function (e) {
-    var target = e.target;
-    while (target && target !== document.getElementById('fotoList') && !target.getAttribute('data-action')) {
-      target = target.parentElement;
-    }
-    if (!target) return;
-    var action = target.getAttribute('data-action');
-    if (action === 'del-foto') {
-      var id = Number(target.getAttribute('data-id'));
-      var nextFotos = [];
-      for (var i = 0; i < state.fotos.length; i++) {
-        if (state.fotos[i].id !== id) nextFotos.push(state.fotos[i]);
-      }
-      state.fotos = nextFotos;
-      saveState();
-      renderFotos();
-      toast('Foto dihapus');
-    } else if (action === 'view-foto') {
-      var idx = Number(target.getAttribute('data-idx'));
-      if (state.fotos[idx] && state.fotos[idx].src) {
-        window.open(state.fotos[idx].src, '_blank');
-      }
-    }
-  });
+function delFotoItem(id) {
+  var next = [];
+  for (var i = 0; i < db.fotos.length; i++) {
+    if (db.fotos[i].id !== id) next.push(db.fotos[i]);
+  }
+  db.fotos = next;
+  saveDb();
+  drawFotos();
+  popMsg("Foto dihapus");
+}
 
-  document.getElementById('btnCopyWA').addEventListener('click', function () {
-    var pemasukan = 0;
-    for (var i = 0; i < state.warga.length; i++) {
-      if (state.warga[i].lunas) pemasukan += Number(state.warga[i].nominal) || 0;
-    }
-    var pengeluaran = 0;
-    for (var j = 0; j < state.pengeluaran.length; j++) {
-      pengeluaran += Number(state.pengeluaran[j].nominal) || 0;
-    }
-    var saldoAkhir = (Number(state.saldoAwal) || 0) + pemasukan - pengeluaran;
-    var text = '*LAPORAN KAS AIR BLOK II (' + state.periode + ')*
-' +
-      'Saldo Awal: ' + rp(state.saldoAwal) + '
-' +
-      'Pemasukan: ' + rp(pemasukan) + '
-' +
-      'Pengeluaran: ' + rp(pengeluaran) + '
-' +
-      '*Saldo Akhir: ' + rp(saldoAkhir) + '*
+function refreshUI() {
+  document.getElementById("pSelect").value = db.periode;
+  document.getElementById("pTopTxt").textContent = db.periode;
+  document.getElementById("inSaldoAwal").value = db.saldoAwal;
 
-' +
-      'Transfer Mandiri 1270010263430 a.n. Dicky Sugiatna Rahayu (Maks. tgl 5)';
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () {
-        toast('Rekap WA disalin');
-      }).catch(function () {
-        alert(text);
-      });
-    } else {
-      alert(text);
-    }
-  });
+  var masuk = 0, lunas = 0;
+  for (var i = 0; i < db.warga.length; i++) {
+    if (db.warga[i].lunas) { masuk += Number(db.warga[i].nominal) || 0; lunas++; }
+  }
+  var keluar = 0;
+  for (var j = 0; j < db.exp.length; j++) {
+    keluar += Number(db.exp[j].nom) || 0;
+  }
+  var akhir = (Number(db.saldoAwal) || 0) + masuk - keluar;
 
-  document.querySelector('.bottom-nav').addEventListener('click', function (e) {
-    var btn = e.target;
-    while (btn && !btn.getAttribute('data-tab')) {
-      btn = btn.parentElement;
-    }
-    if (!btn) return;
-    switchTab(btn.getAttribute('data-tab'));
-  });
+  document.getElementById("sAwalTxt").textContent = rp(db.saldoAwal);
+  document.getElementById("sMasukTxt").textContent = rp(masuk);
+  document.getElementById("sKeluarTxt").textContent = rp(keluar);
+  document.getElementById("sAkhirTxt").textContent = rp(akhir);
 
-  loadState();
-})();
+  document.getElementById("tAwal").textContent = rp(db.saldoAwal);
+  document.getElementById("tMasuk").textContent = rp(masuk);
+  document.getElementById("tKeluar").textContent = rp(keluar);
+  document.getElementById("tAkhir").textContent = rp(akhir);
+
+  var pct = db.warga.length ? Math.round(lunas * 100 / db.warga.length) : 0;
+  document.getElementById("lunasStat").textContent = lunas + " / " + db.warga.length + " Warga Lunas";
+  document.getElementById("lunasPct").textContent = pct + "%";
+  document.getElementById("lunasBar").style.width = pct + "%";
+
+  drawWarga();
+  drawExp();
+  drawFotos();
+}
+
+function drawWarga() {
+  var q = String(document.getElementById("qWarga").value || "").toLowerCase();
+  var box = document.getElementById("wargaContainer");
+  var out = "";
+  for (var i = 0; i < db.warga.length; i++) {
+    var w = db.warga[i];
+    var b = String(w.blok || "");
+    var n = String(w.nama || "");
+    var ok = b.toLowerCase().indexOf(q) !== -1 || n.toLowerCase().indexOf(q) !== -1;
+    if (curFilter === "lunas" && !w.lunas) ok = false;
+    if (curFilter === "belum" && w.lunas) ok = false;
+    if (!ok) continue;
+
+    var open = (curEditId === w.id);
+    out += '<div class="w-item">' +
+      '<div class="w-main">' +
+        '<div class="w-left" onclick="toggleEditRow(' + w.id + ')">' +
+          '<div class="blok-tag">' + b + '</div>' +
+          '<div><div class="w-name">' + n + '</div><div class="w-nom">' + rp(w.nominal) + '</div></div>' +
+        '</div>' +
+        '<div class="w-btns">' +
+          '<button type="button" class="' + (w.lunas ? "st-lunas" : "st-belum") + '" onclick="flipLunas(' + w.id + ')">' + (w.lunas ? "Lunas" : "Belum") + '</button>' +
+          '<button type="button" class="btn btn-gray" onclick="toggleEditRow(' + w.id + ')">Edit</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ed-panel' + (open ? " open" : "") + '">' +
+        '<div class="f2">' +
+          '<div class="fg"><label class="fl">Blok</label><input id="eb-' + w.id + '" class="inp" value="' + b.replace(/"/g,"&quot;") + '"></div>' +
+          '<div class="fg"><label class="fl">Nominal (Rp)</label><input id="em-' + w.id + '" type="number" class="inp" value="' + (Number(w.nominal)||70000) + '"></div>' +
+        '</div>' +
+        '<div class="fg"><label class="fl">Nama Warga</label><input id="en-' + w.id + '" class="inp" value="' + n.replace(/"/g,"&quot;") + '"></div>' +
+        '<div style="display:flex;gap:8px">' +
+          '<button type="button" class="btn btn-gray btn-full" onclick="toggleEditRow(' + w.id + ')">Batal</button>' +
+          '<button type="button" class="btn btn-blue btn-full" onclick="commitEditRow(' + w.id + ')">Simpan</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  box.innerHTML = out || '<p class="hint" style="text-align:center">Tidak ada data warga.</p>';
+}
+
+function drawExp() {
+  var box = document.getElementById("expContainer");
+  var out = "";
+  for (var i = 0; i < db.exp.length; i++) {
+    var e = db.exp[i];
+    out += '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #e2e8f0;font-size:13px">' +
+      '<div><b>' + e.ket + '</b><br><span style="color:#dc2626;font-weight:700">- ' + rp(e.nom) + '</span></div>' +
+      '<button type="button" class="btn btn-gray" onclick="delExpItem(' + e.id + ')">Hapus</button>' +
+    '</div>';
+  }
+  box.innerHTML = out;
+}
+
+function drawFotos() {
+  var box = document.getElementById("fotoContainer");
+  var cnt = db.fotos.length;
+  document.getElementById("fotoCountTxt").textContent = cnt + " Foto";
+  document.getElementById("fotoBadge").textContent = cnt;
+  if (!cnt) {
+    box.innerHTML = '<p class="hint" style="grid-column:1/-1;text-align:center">Belum ada bukti foto diunggah.</p>';
+    return;
+  }
+  var out = "";
+  for (var i = 0; i < db.fotos.length; i++) {
+    var f = db.fotos[i];
+    out += '<div class="f-card">' +
+      '<img src="' + f.src + '" class="f-img" onclick="window.open(this.src)">' +
+      '<div class="f-cap">' + f.ket + '</div>' +
+      '<div class="f-meta">' + f.periode + ' • ' + f.tgl + '</div>' +
+      '<button type="button" class="btn btn-red btn-full" onclick="delFotoItem(' + f.id + ')">Hapus</button>' +
+    '</div>';
+  }
+  box.innerHTML = out;
+}
+
+function copyWA() {
+  var masuk = 0;
+  for (var i = 0; i < db.warga.length; i++) if (db.warga[i].lunas) masuk += Number(db.warga[i].nominal) || 0;
+  var keluar = 0;
+  for (var j = 0; j < db.exp.length; j++) keluar += Number(db.exp[j].nom) || 0;
+  var akhir = (Number(db.saldoAwal) || 0) + masuk - keluar;
+  var txt = "*LAPORAN KAS AIR BLOK II (" + db.periode + ")*\n" +
+    "Saldo Awal: " + rp(db.saldoAwal) + "\n" +
+    "Pemasukan: " + rp(masuk) + "\n" +
+    "Pengeluaran: " + rp(keluar) + "\n" +
+    "*Saldo Akhir: " + rp(akhir) + "*\n\n" +
+    "Transfer Mandiri 1270010263430 a.n. Dicky Sugiatna Rahayu (Maks. tgl 5)";
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function(){ popMsg("Rekap WA disalin"); }).catch(function(){ alert(txt); });
+  } else {
+    alert(txt);
+  }
+}
+
+loadDb();
 </script>
 </body>
 </html>
