@@ -28,7 +28,7 @@
       --muted: #64748b;
       --border: #e2e8f0;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -214,7 +214,7 @@
     .status-btn {
       border: none;
       border-radius: 8px;
-      padding: 6px 10px;
+      padding: 7px 10px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -226,10 +226,10 @@
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 6px 8px;
-      font-size: 12px;
+      padding: 7px 9px;
+      font-size: 13px;
       cursor: pointer;
-      color: var(--muted);
+      color: var(--text);
     }
 
     .btn {
@@ -399,8 +399,8 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.7);
-      z-index: 50;
+      background: rgba(15, 23, 42, 0.72);
+      z-index: 100;
       align-items: center;
       justify-content: center;
       padding: 16px;
@@ -414,6 +414,8 @@
       padding: 16px;
       max-height: 90vh;
       overflow-y: auto;
+      position: relative;
+      z-index: 101;
     }
     .modal-img {
       width: 100%;
@@ -433,7 +435,7 @@
       border-radius: 99px;
       font-size: 12px;
       font-weight: 600;
-      z-index: 60;
+      z-index: 120;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s;
@@ -468,13 +470,13 @@
       <option value="Agustus 2026">Agustus 2026</option>
       <option value="September 2026">September 2026</option>
       <option value="Oktober 2026">Oktober 2026</option>
-      <option value="November 2026" selected>November 2026</option>
-      <option value="Desember 2026">Desember 2026</option>
+      <option value="November 2026">November 2026</option>
+      <option value="Desember 2026" selected>Desember 2026</option>
     </select>
   </div>
 
   <div class="saldo-card">
-    <div class="saldo-label">Total Saldo Akhir (<span id="periodeLabelTop">November 2026</span>)</div>
+    <div class="saldo-label">Total Saldo Akhir (<span id="periodeLabelTop">Desember 2026</span>)</div>
     <div class="saldo-amount" id="totalSaldoDisplay">Rp 0</div>
     <div class="saldo-grid">
       <div class="saldo-sub">
@@ -509,7 +511,7 @@
 
       <div class="search-filter">
         <input type="text" id="searchWarga" class="input" placeholder="Cari blok atau nama warga..." oninput="renderWarga()" />
-        <button class="btn btn-primary btn-sm" onclick="openModalWarga()">+ Warga</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openModalWarga()">+ Warga</button>
       </div>
 
       <div class="filter-pills">
@@ -542,7 +544,7 @@
           <input type="number" id="expNom" class="input" placeholder="1002500" />
         </div>
       </div>
-      <button class="btn btn-primary" onclick="addPengeluaran()">+ Simpan Pengeluaran</button>
+      <button type="button" class="btn btn-primary" onclick="addPengeluaran()">+ Simpan Pengeluaran</button>
     </div>
 
     <div class="card">
@@ -612,7 +614,7 @@
         </div>
       </div>
       <input type="file" id="fileNotaInput" accept="image/*" style="display:none" onchange="uploadNotaPhoto(this)" />
-      <button class="btn btn-primary" onclick="document.getElementById('fileNotaInput').click()">📷 Pilih / Ambil Foto Bukti</button>
+      <button type="button" class="btn btn-primary" onclick="document.getElementById('fileNotaInput').click()">📷 Pilih / Ambil Foto Bukti</button>
     </div>
 
     <div class="card">
@@ -628,7 +630,7 @@
   <div id="sec-rekap" class="section">
     <div class="card">
       <div class="card-header">
-        <h3 class="card-title">Rekap Total Saldo (<span id="rekapPeriodeTitle">November 2026</span>)</h3>
+        <h3 class="card-title">Rekap Total Saldo (<span id="rekapPeriodeTitle">Desember 2026</span>)</h3>
       </div>
       <table class="rekap-table">
         <thead>
@@ -665,12 +667,12 @@
         <h3 class="card-title">Bagikan & Kelola Data</h3>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px;">
-        <button class="btn btn-success" onclick="copyRekapWA()">📋 Salin Rekap WhatsApp</button>
-        <button class="btn btn-primary" onclick="tutupBuku()">🔄 Tutup Buku (Pindah Saldo ke Bulan Depan)</button>
-        <button class="btn btn-outline" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+        <button type="button" class="btn btn-success" onclick="copyRekapWA()">📋 Salin Rekap WhatsApp</button>
+        <button type="button" class="btn btn-primary" onclick="tutupBuku()">🔄 Tutup Buku (Pindah Saldo ke Bulan Depan)</button>
+        <button type="button" class="btn btn-outline" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
         <div class="form-row">
-          <button class="btn btn-outline" onclick="exportJSON()">⬇️ Backup JSON</button>
-          <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">⬆️ Restore JSON</button>
+          <button type="button" class="btn btn-outline" onclick="exportJSON()">⬇️ Backup JSON</button>
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('importFile').click()">⬆️ Restore JSON</button>
           <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(this)" />
         </div>
       </div>
@@ -680,28 +682,28 @@
 
 <!-- BOTTOM NAVIGATION -->
 <nav class="bottom-nav">
-  <button class="nav-btn active" id="nav-pemasukan" onclick="switchTab('pemasukan')">
+  <button type="button" class="nav-btn active" id="nav-pemasukan" onclick="switchTab('pemasukan')">
     <span class="nav-icon">👥</span>
     <span>Warga</span>
   </button>
-  <button class="nav-btn" id="nav-pengeluaran" onclick="switchTab('pengeluaran')">
+  <button type="button" class="nav-btn" id="nav-pengeluaran" onclick="switchTab('pengeluaran')">
     <span class="nav-icon">💸</span>
     <span>Keluar</span>
   </button>
-  <button class="nav-btn" id="nav-foto" onclick="switchTab('foto')">
+  <button type="button" class="nav-btn" id="nav-foto" onclick="switchTab('foto')">
     <span class="nav-icon">📷</span>
     <span>Bukti Foto</span>
     <span class="nav-badge" id="fotoNavBadge">0</span>
   </button>
-  <button class="nav-btn" id="nav-rekap" onclick="switchTab('rekap')">
+  <button type="button" class="nav-btn" id="nav-rekap" onclick="switchTab('rekap')">
     <span class="nav-icon">📊</span>
     <span>Rekap</span>
   </button>
 </nav>
 
 <!-- MODAL TAMBAH / EDIT WARGA -->
-<div class="modal" id="modalWarga">
-  <div class="modal-box">
+<div class="modal" id="modalWarga" onclick="closeModal('modalWarga')">
+  <div class="modal-box" onclick="event.stopPropagation()">
     <h3 class="card-title" id="modalWargaTitle" style="margin-bottom:12px;">Tambah / Edit Warga</h3>
     <input type="hidden" id="editWargaId" />
     <div class="form-group">
@@ -717,8 +719,8 @@
       <input type="number" id="wargaNomInput" class="input" value="70000" />
     </div>
     <div style="display:flex;gap:8px;margin-top:14px;">
-      <button class="btn btn-outline" onclick="closeModal('modalWarga')">Batal</button>
-      <button class="btn btn-primary" onclick="saveWarga()">Simpan</button>
+      <button type="button" class="btn btn-outline" onclick="closeModal('modalWarga')">Batal</button>
+      <button type="button" class="btn btn-primary" onclick="saveWarga()">Simpan</button>
     </div>
   </div>
 </div>
@@ -731,7 +733,7 @@
     <p id="zoomSub" style="font-size:12px;color:var(--muted);margin:8px 0 12px;"></p>
     <div style="display:flex;gap:8px;">
       <a id="zoomDownload" class="btn btn-primary" download="bukti_kas_air.jpg">⬇️ Unduh Foto</a>
-      <button class="btn btn-outline" onclick="closeModal('modalZoom')">Tutup</button>
+      <button type="button" class="btn btn-outline" onclick="closeModal('modalZoom')">Tutup</button>
     </div>
   </div>
 </div>
@@ -739,14 +741,30 @@
 <div id="toast" class="toast">Tersimpan!</div>
 
 <script>
-  // Register Service Worker for PWA / APK
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
   }
 
-  const STORAGE_KEY = 'kas_air_blok2_data_v3';
+  const STORAGE_KEY = 'kas_air_blok2_data_v4';
+  const memoryStore = {};
+
+  function safeGetItem(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (e) {
+      return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+    }
+  }
+
+  function safeSetItem(key, val) {
+    try {
+      window.localStorage.setItem(key, val);
+    } catch (e) {
+      memoryStore[key] = val;
+    }
+  }
 
   const DEFAULT_NOTE = `1. Pembayaran air ke Rekening Mandiri 1270010263430 a.n. Dicky Sugiatna Rahayu
 2. Pengeluaran rutin pembelian token listrik + biaya admin
@@ -781,7 +799,7 @@
   ];
 
   let appData = {
-    periode: 'November 2026',
+    periode: 'Desember 2026',
     saldoAwal: 9030154,
     warga: DEFAULT_WARGA,
     pengeluaran: [
@@ -800,11 +818,15 @@
   let currentFilter = 'all';
 
   function loadData() {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = safeGetItem(STORAGE_KEY);
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
         appData = { ...appData, ...parsed };
+        if (!Array.isArray(appData.warga) || !appData.warga.length) {
+          appData.warga = JSON.parse(JSON.stringify(DEFAULT_WARGA));
+        }
+        if (!Array.isArray(appData.pengeluaran)) appData.pengeluaran = [];
         if (!appData.fotos) appData.fotos = { tokenBefore: { img: '', ket: '' }, tokenAfter: { img: '', ket: '' }, notas: [] };
       } catch (e) {}
     }
@@ -815,7 +837,7 @@
   }
 
   function saveData() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    safeSetItem(STORAGE_KEY, JSON.stringify(appData));
   }
 
   function formatRp(num) {
@@ -886,10 +908,10 @@
   }
 
   function renderWarga() {
-    const q = document.getElementById('searchWarga').value.toLowerCase();
+    const q = (document.getElementById('searchWarga').value || '').toLowerCase();
     const list = document.getElementById('wargaList');
     const filtered = appData.warga.filter(w => {
-      const matchSearch = w.blok.toLowerCase().includes(q) || w.nama.toLowerCase().includes(q);
+      const matchSearch = String(w.blok).toLowerCase().includes(q) || String(w.nama).toLowerCase().includes(q);
       if (currentFilter === 'lunas') return matchSearch && w.lunas;
       if (currentFilter === 'belum') return matchSearch && !w.lunas;
       return matchSearch;
@@ -910,10 +932,10 @@
           </div>
         </div>
         <div class="warga-actions">
-          <button class="status-btn ${w.lunas ? 'lunas' : 'belum'}" onclick="toggleLunas(${w.id})">
+          <button type="button" class="status-btn ${w.lunas ? 'lunas' : 'belum'}" onclick="toggleLunas(${w.id})">
             ${w.lunas ? '✓ Lunas' : 'Belum'}
           </button>
-          <button class="icon-btn" onclick="openModalWarga(${w.id})">✏️</button>
+          <button type="button" class="icon-btn" title="Edit Warga" onclick="openModalWarga(${w.id})">✏️</button>
         </div>
       </div>
     `).join('');
@@ -929,9 +951,10 @@
   }
 
   function openModalWarga(id = null) {
-    document.getElementById('editWargaId').value = id || '';
-    if (id) {
-      const w = appData.warga.find(x => x.id === id);
+    document.getElementById('editWargaId').value = id !== null && id !== undefined ? String(id) : '';
+    if (id !== null && id !== undefined) {
+      const w = appData.warga.find(x => x.id === Number(id) || x.id === id);
+      if (!w) return;
       document.getElementById('modalWargaTitle').textContent = 'Edit Data Warga';
       document.getElementById('wargaBlokInput').value = w.blok;
       document.getElementById('wargaNamaInput').value = w.nama;
@@ -946,16 +969,20 @@
   }
 
   function saveWarga() {
-    const id = document.getElementById('editWargaId').value;
+    const rawId = document.getElementById('editWargaId').value;
     const blok = document.getElementById('wargaBlokInput').value.trim();
     const nama = document.getElementById('wargaNamaInput').value.trim();
     const nominal = Number(document.getElementById('wargaNomInput').value) || 70000;
 
     if (!blok || !nama) return alert('Blok dan nama wajib diisi!');
 
-    if (id) {
-      const w = appData.warga.find(x => x.id === Number(id));
-      if (w) { w.blok = blok; w.nama = nama; w.nominal = nominal; }
+    if (rawId) {
+      const w = appData.warga.find(x => String(x.id) === String(rawId));
+      if (w) {
+        w.blok = blok;
+        w.nama = nama;
+        w.nominal = nominal;
+      }
     } else {
       appData.warga.push({ id: Date.now(), blok, nama, nominal, lunas: false });
     }
@@ -985,7 +1012,7 @@
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
           <span class="exp-amount">- ${formatRp(e.nominal)}</span>
-          <button class="icon-btn" onclick="deletePengeluaran(${e.id})">🗑️</button>
+          <button type="button" class="icon-btn" onclick="deletePengeluaran(${e.id})">🗑️</button>
         </div>
       </div>
     `).join('');
@@ -1026,7 +1053,6 @@
     showToast('Catatan diperbarui');
   }
 
-  // Image Compression Helper
   function compressImage(file, maxWidth = 800, quality = 0.72) {
     return new Promise((resolve) => {
       const reader = new FileReader();
@@ -1105,12 +1131,12 @@
 
     document.getElementById('tokenBeforeWrap').innerHTML = tb.img
       ? `<img src="${tb.img}" class="token-preview" onclick="event.stopPropagation();openZoom('${tb.img}','Meteran Sebelum Pengisian','${tb.ket || ''}')" />
-         <button class="btn btn-outline btn-sm" style="margin-top:5px;width:100%;" onclick="event.stopPropagation();document.getElementById('fileTokenBefore').click()">Ganti Foto</button>`
+         <button type="button" class="btn btn-outline btn-sm" style="margin-top:5px;width:100%;" onclick="event.stopPropagation();document.getElementById('fileTokenBefore').click()">Ganti Foto</button>`
       : `<div class="token-placeholder">📷<br/>Ketuk untuk upload<br/>foto sebelum</div>`;
 
     document.getElementById('tokenAfterWrap').innerHTML = ta.img
       ? `<img src="${ta.img}" class="token-preview" onclick="event.stopPropagation();openZoom('${ta.img}','Meteran Setelah Pengisian','${ta.ket || ''}')" />
-         <button class="btn btn-outline btn-sm" style="margin-top:5px;width:100%;" onclick="event.stopPropagation();document.getElementById('fileTokenAfter').click()">Ganti Foto</button>`
+         <button type="button" class="btn btn-outline btn-sm" style="margin-top:5px;width:100%;" onclick="event.stopPropagation();document.getElementById('fileTokenAfter').click()">Ganti Foto</button>`
       : `<div class="token-placeholder">📷<br/>Ketuk untuk upload<br/>foto sesudah</div>`;
 
     const totalCount = (tb.img ? 1 : 0) + (ta.img ? 1 : 0) + appData.fotos.notas.length;
@@ -1129,7 +1155,7 @@
         <div class="photo-meta">
           <div class="photo-title">${n.title}</div>
           <div class="photo-sub">${n.date}</div>
-          <button class="btn btn-danger btn-sm" style="margin-top:6px;width:100%;" onclick="deleteNotaPhoto(${n.id})">Hapus</button>
+          <button type="button" class="btn btn-danger btn-sm" style="margin-top:6px;width:100%;" onclick="deleteNotaPhoto(${n.id})">Hapus</button>
         </div>
       </div>
     `).join('');
