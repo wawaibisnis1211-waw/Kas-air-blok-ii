@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kas-air-blok2-v4-fix';
+const CACHE_NAME = 'kas-air-blok2-v5-foto';
 const ASSETS = [
   './',
   './index.html',

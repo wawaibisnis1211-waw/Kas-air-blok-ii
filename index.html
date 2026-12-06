@@ -213,12 +213,54 @@
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
     .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
     .btn-sm { padding: 7px 10px; font-size: 12px; width: auto; }
 
     .form-group { margin-bottom: 10px; }
     .form-label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .upload-box {
+      border: 2px dashed #93c5fd;
+      background: #f0f9ff;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .foto-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .foto-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      background: #f8fafc;
+    }
+    .foto-thumb {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #e2e8f0;
+      display: block;
+      margin-bottom: 6px;
+    }
+    .foto-caption {
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+    .foto-meta {
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
 
     table.rekap-table { width: 100%; border-collapse: collapse; font-size: 12px; }
     table.rekap-table th, table.rekap-table td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; }
@@ -239,6 +281,7 @@
       z-index: 30;
     }
     .nav-btn {
+      position: relative;
       background: none;
       border: none;
       display: flex;
@@ -249,10 +292,26 @@
       font-weight: 600;
       color: var(--muted);
       cursor: pointer;
-      padding: 4px 10px;
+      padding: 4px 8px;
     }
     .nav-btn.active { color: var(--primary); }
-    .nav-icon { font-size: 16px; font-weight: 700; line-height: 1; }
+    .nav-icon { font-size: 13px; font-weight: 700; line-height: 1.2; }
+    .foto-badge {
+      position: absolute;
+      top: 0;
+      right: 2px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      min-width: 15px;
+      height: 15px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
 
     .toast {
       position: fixed;
@@ -365,6 +424,29 @@
     </div>
   </div>
 
+  <div id="sec-foto" class="section">
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Dokumentasi Bukti Foto</h3>
+        <span id="fotoCountLabel" style="font-size:12px;font-weight:700;color:var(--primary);">0 Foto</span>
+      </div>
+      <p class="hint-text">Simpan foto bukti transfer warga, struk token listrik, atau mutasi rekening di HP Anda.</p>
+
+      <div class="upload-box">
+        <div class="form-group">
+          <label class="form-label">Keterangan / Nama Warga / Blok</label>
+          <input type="text" id="fotoKet" class="input" placeholder="Contoh: Transfer Blok II. 9 Warsim" />
+        </div>
+        <input type="file" id="fotoInput" accept="image/*" style="display:none;" onchange="handleFotoUpload(event)" />
+        <button type="button" class="btn btn-primary" onclick="document.getElementById('fotoInput').click()">
+          Pilih / Upload Foto Bukti
+        </button>
+      </div>
+
+      <div id="fotoList" class="foto-grid"></div>
+    </div>
+  </div>
+
   <div id="sec-rekap" class="section">
     <div class="card">
       <div class="card-header"><h3 class="card-title">Rekap Kas Air Blok II</h3></div>
@@ -391,6 +473,10 @@
   <button type="button" class="nav-btn" id="nav-pengeluaran" onclick="switchTab('pengeluaran')">
     <span class="nav-icon">Keluar</span>
   </button>
+  <button type="button" class="nav-btn" id="nav-foto" onclick="switchTab('foto')">
+    <span class="foto-badge" id="fotoNavBadge">0</span>
+    <span class="nav-icon">Bukti Foto</span>
+  </button>
   <button type="button" class="nav-btn" id="nav-rekap" onclick="switchTab('rekap')">
     <span class="nav-icon">Rekap</span>
   </button>
@@ -405,7 +491,7 @@
     });
   }
 
-  var STORAGE_KEY = 'kas_air_blok2_v4_storage';
+  var STORAGE_KEY = 'kas_air_blok2_v5_storage';
   var DEFAULT_WARGA = [
     { id: 1, blok: 'II. 1', nama: 'Bintang', nominal: 70000, lunas: true },
     { id: 2, blok: 'II. 4', nama: 'Thomas', nominal: 70000, lunas: true },
@@ -446,7 +532,8 @@
       { id: 1, keterangan: 'Beli Token Listrik + Admin', nominal: 1002500 },
       { id: 2, keterangan: 'Biaya Administrasi Rekening', nominal: 12500 },
       { id: 3, keterangan: 'Biaya Administrasi Kartu Debit', nominal: 4000 }
-    ]
+    ],
+    fotos: []
   };
 
   var filterMode = 'all';
@@ -468,6 +555,9 @@
           if (Array.isArray(parsed.pengeluaran)) {
             state.pengeluaran = parsed.pengeluaran;
           }
+          if (Array.isArray(parsed.fotos)) {
+            state.fotos = parsed.fotos;
+          }
         }
       }
     } catch (e) {
@@ -476,11 +566,20 @@
     if (!Array.isArray(state.warga) || state.warga.length === 0) {
       state.warga = cloneDefaultWarga();
     }
+    if (!Array.isArray(state.fotos)) {
+      state.fotos = [];
+    }
     renderAll();
   }
 
   function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
+    } catch (e) {
+      alert('Penyimpanan browser penuh. Hapus sebagian foto bukti lama.');
+      return false;
+    }
   }
 
   function rp(n) {
@@ -595,6 +694,81 @@
     renderAll();
   }
 
+  function handleFotoUpload(event) {
+    var file = event.target.files && event.target.files[0];
+    if (!file) return;
+    var ketInput = document.getElementById('fotoKet');
+    var ket = (ketInput.value || '').trim() || file.name;
+
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var img = new Image();
+      img.onload = function () {
+        var maxW = 800;
+        var w = img.width;
+        var h = img.height;
+        if (w > maxW) {
+          h = Math.round((h * maxW) / w);
+          w = maxW;
+        }
+        var canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        var ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        var dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+
+        state.fotos.unshift({
+          id: Date.now(),
+          keterangan: ket,
+          periode: state.periode,
+          tanggal: new Date().toLocaleDateString('id-ID'),
+          src: dataUrl
+        });
+        if (saveState()) {
+          ketInput.value = '';
+          event.target.value = '';
+          renderFotos();
+          toast('Bukti foto disimpan');
+        } else {
+          state.fotos.shift();
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function deleteFoto(id) {
+    state.fotos = state.fotos.filter(function (f) { return f.id !== id; });
+    saveState();
+    renderFotos();
+    toast('Foto dihapus');
+  }
+
+  function renderFotos() {
+    var list = document.getElementById('fotoList');
+    var count = state.fotos.length;
+    document.getElementById('fotoCountLabel').textContent = count + ' Foto';
+    document.getElementById('fotoNavBadge').textContent = count;
+
+    if (!count) {
+      list.innerHTML = '<p class="hint-text" style="grid-column:1/-1;text-align:center;">Belum ada bukti foto diunggah.</p>';
+      return;
+    }
+
+    list.innerHTML = state.fotos.map(function (f) {
+      return (
+        '<div class="foto-card">' +
+          '<img src="' + f.src + '" alt="' + f.keterangan + '" class="foto-thumb" onclick="window.open(this.src, '_blank')" />' +
+          '<div class="foto-caption">' + f.keterangan + '</div>' +
+          '<div class="foto-meta">' + f.periode + ' • ' + f.tanggal + '</div>' +
+          '<button type="button" class="btn btn-danger btn-sm" style="width:100%;" onclick="deleteFoto(' + f.id + ')">Hapus</button>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
   function renderAll() {
     document.getElementById('periodeSelect').value = state.periode;
     document.getElementById('periodeLabelTop').textContent = state.periode;
@@ -622,6 +796,7 @@
 
     renderWarga();
     renderPengeluaran();
+    renderFotos();
   }
 
   function renderWarga() {
