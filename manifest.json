@@ -1,7 +1,7 @@
 {
   "name": "Rekap Kas Air Blok II",
   "short_name": "Kas Air Blok II",
-  "description": "Aplikasi pencatatan iuran kas air, pengeluaran, saldo, dan dokumentasi bukti foto Blok II",
+  "description": "Aplikasi pencatatan iuran kas air, pengeluaran, dan saldo Blok II",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

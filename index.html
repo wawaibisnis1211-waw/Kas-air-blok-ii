@@ -252,7 +252,7 @@
       padding: 4px 10px;
     }
     .nav-btn.active { color: var(--primary); }
-    .nav-icon { font-size: 18px; line-height: 1; }
+    .nav-icon { font-size: 16px; font-weight: 700; line-height: 1; }
 
     .toast {
       position: fixed;
@@ -278,7 +278,7 @@
 <header>
   <div class="header-top">
     <div class="header-title">
-      <h1>💧 Kas Air Blok II</h1>
+      <h1>Kas Air Blok II</h1>
       <p>Laporan Keuangan Warga</p>
     </div>
     <select id="periodeSelect" class="periode-select" onchange="changePeriode(this.value)">
@@ -347,7 +347,7 @@
 
   <div id="sec-pengeluaran" class="section">
     <div class="card">
-      <div class="card-header"><h3 class="card-title">Saldo Awal & Pengeluaran</h3></div>
+      <div class="card-header"><h3 class="card-title">Saldo Awal &amp; Pengeluaran</h3></div>
       <div class="form-group">
         <label class="form-label">Saldo Awal (Rp)</label>
         <input type="number" id="saldoAwalInput" class="input" onchange="updateSaldoAwal(this.value)" />
@@ -379,20 +379,20 @@
         2. Pengeluaran rutin pembelian token listrik + biaya admin<br/>
         3. Pembayaran air maksimal <b>tanggal 5</b> setiap bulannya
       </p>
-      <button type="button" class="btn btn-success" onclick="copyRekapWA()">📋 Salin Rekap WhatsApp</button>
+      <button type="button" class="btn btn-success" onclick="copyRekapWA()">Salin Rekap WhatsApp</button>
     </div>
   </div>
 </div>
 
 <nav class="bottom-nav">
   <button type="button" class="nav-btn active" id="nav-pemasukan" onclick="switchTab('pemasukan')">
-    <span class="nav-icon">👥</span><span>Warga</span>
+    <span class="nav-icon">Warga</span>
   </button>
   <button type="button" class="nav-btn" id="nav-pengeluaran" onclick="switchTab('pengeluaran')">
-    <span class="nav-icon">💸</span><span>Keluar</span>
+    <span class="nav-icon">Keluar</span>
   </button>
   <button type="button" class="nav-btn" id="nav-rekap" onclick="switchTab('rekap')">
-    <span class="nav-icon">📊</span><span>Rekap</span>
+    <span class="nav-icon">Rekap</span>
   </button>
 </nav>
 
@@ -400,13 +400,13 @@
 
 <script>
   if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
     });
   }
 
-  const STORAGE_KEY = 'kas_air_blok2_inline_v1';
-  const DEFAULT_WARGA = [
+  var STORAGE_KEY = 'kas_air_blok2_v4_storage';
+  var DEFAULT_WARGA = [
     { id: 1, blok: 'II. 1', nama: 'Bintang', nominal: 70000, lunas: true },
     { id: 2, blok: 'II. 4', nama: 'Thomas', nominal: 70000, lunas: true },
     { id: 3, blok: 'II. 5', nama: 'Golith Munggaran', nominal: 70000, lunas: true },
@@ -434,10 +434,14 @@
     { id: 25, blok: 'II. 32', nama: 'Nuri', nominal: 70000, lunas: true }
   ];
 
-  let state = {
+  function cloneDefaultWarga() {
+    return JSON.parse(JSON.stringify(DEFAULT_WARGA));
+  }
+
+  var state = {
     periode: 'Desember 2026',
     saldoAwal: 9030154,
-    warga: JSON.parse(JSON.stringify(DEFAULT_WARGA)),
+    warga: cloneDefaultWarga(),
     pengeluaran: [
       { id: 1, keterangan: 'Beli Token Listrik + Admin', nominal: 1002500 },
       { id: 2, keterangan: 'Biaya Administrasi Rekening', nominal: 12500 },
@@ -445,14 +449,33 @@
     ]
   };
 
-  let filterMode = 'all';
-  let editingId = null;
+  var filterMode = 'all';
+  var editingId = null;
 
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) state = Object.assign(state, JSON.parse(raw));
-    } catch (e) {}
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed) {
+          if (parsed.periode) state.periode = parsed.periode;
+          if (typeof parsed.saldoAwal !== 'undefined') state.saldoAwal = Number(parsed.saldoAwal) || 0;
+          if (Array.isArray(parsed.warga) && parsed.warga.length > 0) {
+            state.warga = parsed.warga;
+          } else {
+            state.warga = cloneDefaultWarga();
+          }
+          if (Array.isArray(parsed.pengeluaran)) {
+            state.pengeluaran = parsed.pengeluaran;
+          }
+        }
+      }
+    } catch (e) {
+      state.warga = cloneDefaultWarga();
+    }
+    if (!Array.isArray(state.warga) || state.warga.length === 0) {
+      state.warga = cloneDefaultWarga();
+    }
     renderAll();
   }
 
@@ -460,26 +483,33 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   }
 
-  function rp(n) { return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID'); }
+  function rp(n) {
+    return 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+  }
 
   function toast(msg) {
-    const el = document.getElementById('toast');
+    var el = document.getElementById('toast');
     el.textContent = msg;
     el.classList.add('show');
-    setTimeout(() => el.classList.remove('show'), 2000);
+    setTimeout(function () { el.classList.remove('show'); }, 2000);
   }
 
   function switchTab(tab) {
-    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(function (s) { s.classList.remove('active'); });
+    document.querySelectorAll('.nav-btn').forEach(function (b) { b.classList.remove('active'); });
     document.getElementById('sec-' + tab).classList.add('active');
     document.getElementById('nav-' + tab).classList.add('active');
   }
 
-  function changePeriode(v) { state.periode = v; saveState(); renderAll(); }
+  function changePeriode(v) {
+    state.periode = v;
+    saveState();
+    renderAll();
+  }
+
   function setFilter(f) {
     filterMode = f;
-    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.pill').forEach(function (p) { p.classList.remove('active'); });
     document.getElementById('pill-' + f).classList.add('active');
     renderWarga();
   }
@@ -489,11 +519,14 @@
   }
 
   function addWargaBaru() {
-    const blok = document.getElementById('newBlok').value.trim();
-    const nama = document.getElementById('newNama').value.trim();
-    const nominal = Number(document.getElementById('newNom').value) || 70000;
-    if (!blok || !nama) return alert('Isi blok dan nama dulu.');
-    state.warga.push({ id: Date.now(), blok, nama, nominal, lunas: false });
+    var blok = document.getElementById('newBlok').value.trim();
+    var nama = document.getElementById('newNama').value.trim();
+    var nominal = Number(document.getElementById('newNom').value) || 70000;
+    if (!blok || !nama) {
+      alert('Isi blok dan nama dulu.');
+      return;
+    }
+    state.warga.push({ id: Date.now(), blok: blok, nama: nama, nominal: nominal, lunas: false });
     document.getElementById('newBlok').value = '';
     document.getElementById('newNama').value = '';
     document.getElementById('addWargaBox').classList.remove('open');
@@ -508,12 +541,15 @@
   }
 
   function saveInlineEdit(id) {
-    const w = state.warga.find(x => x.id === id);
+    var w = state.warga.find(function (x) { return x.id === id; });
     if (!w) return;
-    const blok = document.getElementById('ed-blok-' + id).value.trim();
-    const nama = document.getElementById('ed-nama-' + id).value.trim();
-    const nominal = Number(document.getElementById('ed-nom-' + id).value) || 70000;
-    if (!blok || !nama) return alert('Blok dan nama tidak boleh kosong.');
+    var blok = document.getElementById('ed-blok-' + id).value.trim();
+    var nama = document.getElementById('ed-nama-' + id).value.trim();
+    var nominal = Number(document.getElementById('ed-nom-' + id).value) || 70000;
+    if (!blok || !nama) {
+      alert('Blok dan nama tidak boleh kosong.');
+      return;
+    }
     w.blok = blok;
     w.nama = nama;
     w.nominal = nominal;
@@ -524,19 +560,27 @@
   }
 
   function toggleLunas(id) {
-    const w = state.warga.find(x => x.id === id);
+    var w = state.warga.find(function (x) { return x.id === id; });
     if (!w) return;
     w.lunas = !w.lunas;
     saveState();
     renderAll();
   }
 
-  function updateSaldoAwal(v) { state.saldoAwal = Number(v) || 0; saveState(); renderAll(); toast('Saldo awal disimpan'); }
+  function updateSaldoAwal(v) {
+    state.saldoAwal = Number(v) || 0;
+    saveState();
+    renderAll();
+    toast('Saldo awal disimpan');
+  }
 
   function addPengeluaran() {
-    const ket = document.getElementById('expKet').value.trim();
-    const nom = Number(document.getElementById('expNom').value);
-    if (!ket || !nom) return alert('Isi keterangan dan nominal.');
+    var ket = document.getElementById('expKet').value.trim();
+    var nom = Number(document.getElementById('expNom').value);
+    if (!ket || !nom) {
+      alert('Isi keterangan dan nominal.');
+      return;
+    }
     state.pengeluaran.push({ id: Date.now(), keterangan: ket, nominal: nom });
     document.getElementById('expKet').value = '';
     document.getElementById('expNom').value = '';
@@ -546,7 +590,7 @@
   }
 
   function removePengeluaran(id) {
-    state.pengeluaran = state.pengeluaran.filter(x => x.id !== id);
+    state.pengeluaran = state.pengeluaran.filter(function (x) { return x.id !== id; });
     saveState();
     renderAll();
   }
@@ -556,9 +600,9 @@
     document.getElementById('periodeLabelTop').textContent = state.periode;
     document.getElementById('saldoAwalInput').value = state.saldoAwal;
 
-    const pemasukan = state.warga.filter(w => w.lunas).reduce((a, b) => a + Number(b.nominal), 0);
-    const pengeluaran = state.pengeluaran.reduce((a, b) => a + Number(b.nominal), 0);
-    const saldoAkhir = Number(state.saldoAwal) + pemasukan - pengeluaran;
+    var pemasukan = state.warga.filter(function (w) { return w.lunas; }).reduce(function (a, b) { return a + Number(b.nominal); }, 0);
+    var pengeluaran = state.pengeluaran.reduce(function (a, b) { return a + Number(b.nominal); }, 0);
+    var saldoAkhir = Number(state.saldoAwal) + pemasukan - pengeluaran;
 
     document.getElementById('saldoAwalDisplay').textContent = rp(state.saldoAwal);
     document.getElementById('pemasukanDisplay').textContent = rp(pemasukan);
@@ -570,9 +614,9 @@
     document.getElementById('tblPengeluaran').textContent = rp(pengeluaran);
     document.getElementById('tblSaldoAkhir').textContent = rp(saldoAkhir);
 
-    const lunasCount = state.warga.filter(w => w.lunas).length;
-    const pct = state.warga.length ? Math.round((lunasCount / state.warga.length) * 100) : 0;
-    document.getElementById('lunasCountText').textContent = `${lunasCount} / ${state.warga.length} Warga Lunas`;
+    var lunasCount = state.warga.filter(function (w) { return w.lunas; }).length;
+    var pct = state.warga.length ? Math.round((lunasCount / state.warga.length) * 100) : 0;
+    document.getElementById('lunasCountText').textContent = lunasCount + ' / ' + state.warga.length + ' Warga Lunas';
     document.getElementById('lunasPercentText').textContent = pct + '%';
     document.getElementById('progressFill').style.width = pct + '%';
 
@@ -581,81 +625,92 @@
   }
 
   function renderWarga() {
-    const q = (document.getElementById('searchWarga').value || '').toLowerCase();
-    const list = document.getElementById('wargaList');
-    const items = state.warga.filter(w => {
-      const ok = w.blok.toLowerCase().includes(q) || w.nama.toLowerCase().includes(q);
+    var q = (document.getElementById('searchWarga').value || '').toLowerCase();
+    var list = document.getElementById('wargaList');
+    var items = state.warga.filter(function (w) {
+      var ok = String(w.blok).toLowerCase().indexOf(q) !== -1 || String(w.nama).toLowerCase().indexOf(q) !== -1;
       if (filterMode === 'lunas') return ok && w.lunas;
       if (filterMode === 'belum') return ok && !w.lunas;
       return ok;
     });
 
-    list.innerHTML = items.map(w => {
-      const isOpen = editingId === w.id;
-      return `
-        <div class="warga-row-wrap">
-          <div class="warga-item">
-            <div class="warga-left" onclick="toggleInlineEdit(${w.id})">
-              <div class="blok-badge">${w.blok}</div>
-              <div class="warga-info">
-                <div class="warga-name">${w.nama}</div>
-                <div class="warga-nominal">${rp(w.nominal)}</div>
-              </div>
-            </div>
-            <div class="warga-actions">
-              <button type="button" class="status-btn ${w.lunas ? 'lunas' : 'belum'}" onclick="toggleLunas(${w.id})">
-                ${w.lunas ? '✓ Lunas' : 'Belum'}
-              </button>
-              <button type="button" class="edit-btn" onclick="toggleInlineEdit(${w.id})">Edit</button>
-            </div>
-          </div>
-          <div class="inline-edit-box ${isOpen ? 'open' : ''}">
-            <div class="form-row">
-              <div class="form-group">
-                <label class="form-label">Blok</label>
-                <input type="text" id="ed-blok-${w.id}" class="input" value="${w.blok}" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Nominal (Rp)</label>
-                <input type="number" id="ed-nom-${w.id}" class="input" value="${w.nominal}" />
-              </div>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Nama Warga</label>
-              <input type="text" id="ed-nama-${w.id}" class="input" value="${w.nama}" />
-            </div>
-            <div style="display:flex;gap:8px;">
-              <button type="button" class="btn btn-outline" onclick="toggleInlineEdit(${w.id})">Batal</button>
-              <button type="button" class="btn btn-primary" onclick="saveInlineEdit(${w.id})">Simpan</button>
-            </div>
-          </div>
-        </div>
-      `;
+    list.innerHTML = items.map(function (w) {
+      var isOpen = editingId === w.id;
+      return (
+        '<div class="warga-row-wrap">' +
+          '<div class="warga-item">' +
+            '<div class="warga-left" onclick="toggleInlineEdit(' + w.id + ')">' +
+              '<div class="blok-badge">' + w.blok + '</div>' +
+              '<div class="warga-info">' +
+                '<div class="warga-name">' + w.nama + '</div>' +
+                '<div class="warga-nominal">' + rp(w.nominal) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="warga-actions">' +
+              '<button type="button" class="status-btn ' + (w.lunas ? 'lunas' : 'belum') + '" onclick="toggleLunas(' + w.id + ')">' +
+                (w.lunas ? 'Lunas' : 'Belum') +
+              '</button>' +
+              '<button type="button" class="edit-btn" onclick="toggleInlineEdit(' + w.id + ')">Edit</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="inline-edit-box ' + (isOpen ? 'open' : '') + '">' +
+            '<div class="form-row">' +
+              '<div class="form-group">' +
+                '<label class="form-label">Blok</label>' +
+                '<input type="text" id="ed-blok-' + w.id + '" class="input" value="' + w.blok + '" />' +
+              '</div>' +
+              '<div class="form-group">' +
+                '<label class="form-label">Nominal (Rp)</label>' +
+                '<input type="number" id="ed-nom-' + w.id + '" class="input" value="' + w.nominal + '" />' +
+              '</div>' +
+            '</div>' +
+            '<div class="form-group">' +
+              '<label class="form-label">Nama Warga</label>' +
+              '<input type="text" id="ed-nama-' + w.id + '" class="input" value="' + w.nama + '" />' +
+            '</div>' +
+            '<div style="display:flex;gap:8px;">' +
+              '<button type="button" class="btn btn-outline" onclick="toggleInlineEdit(' + w.id + ')">Batal</button>' +
+              '<button type="button" class="btn btn-primary" onclick="saveInlineEdit(' + w.id + ')">Simpan</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
     }).join('');
   }
 
   function renderPengeluaran() {
-    const el = document.getElementById('expList');
-    el.innerHTML = state.pengeluaran.map(e => `
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">
-        <div><b>${e.keterangan}</b><br/><span style="color:var(--danger);font-weight:700;">- ${rp(e.nominal)}</span></div>
-        <button type="button" class="btn btn-outline btn-sm" onclick="removePengeluaran(${e.id})">Hapus</button>
-      </div>
-    `).join('');
+    var el = document.getElementById('expList');
+    el.innerHTML = state.pengeluaran.map(function (e) {
+      return (
+        '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px;">' +
+          '<div><b>' + e.keterangan + '</b><br/><span style="color:var(--danger);font-weight:700;">- ' + rp(e.nominal) + '</span></div>' +
+          '<button type="button" class="btn btn-outline btn-sm" onclick="removePengeluaran(' + e.id + ')">Hapus</button>' +
+        '</div>'
+      );
+    }).join('');
   }
 
   function copyRekapWA() {
-    const pemasukan = state.warga.filter(w => w.lunas).reduce((a, b) => a + Number(b.nominal), 0);
-    const pengeluaran = state.pengeluaran.reduce((a, b) => a + Number(b.nominal), 0);
-    const saldoAkhir = Number(state.saldoAwal) + pemasukan - pengeluaran;
-    const text = `*LAPORAN KAS AIR BLOK II (${state.periode})*
-Saldo Awal: ${rp(state.saldoAwal)}
-Pemasukan: ${rp(pemasukan)}
-Pengeluaran: ${rp(pengeluaran)}
-*Saldo Akhir: ${rp(saldoAkhir)}*
+    var pemasukan = state.warga.filter(function (w) { return w.lunas; }).reduce(function (a, b) { return a + Number(b.nominal); }, 0);
+    var pengeluaran = state.pengeluaran.reduce(function (a, b) { return a + Number(b.nominal); }, 0);
+    var saldoAkhir = Number(state.saldoAwal) + pemasukan - pengeluaran;
+    var text = '*LAPORAN KAS AIR BLOK II (' + state.periode + ')*
+' +
+      'Saldo Awal: ' + rp(state.saldoAwal) + '
+' +
+      'Pemasukan: ' + rp(pemasukan) + '
+' +
+      'Pengeluaran: ' + rp(pengeluaran) + '
+' +
+      '*Saldo Akhir: ' + rp(saldoAkhir) + '*
 
-Transfer Mandiri 1270010263430 a.n. Dicky Sugiatna Rahayu (Maks. tgl 5)`;
-    navigator.clipboard.writeText(text).then(() => toast('Rekap WA disalin')).catch(() => alert(text));
+' +
+      'Transfer Mandiri 1270010263430 a.n. Dicky Sugiatna Rahayu (Maks. tgl 5)';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('Rekap WA disalin'); }).catch(function () { alert(text); });
+    } else {
+      alert(text);
+    }
   }
 
   loadState();
